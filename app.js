@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {} };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -140,28 +140,63 @@ V.today = () => {
 };
 
 // Words
-let W = { set: 'Writing', i: 0, show: false, quiz: false, q: null };
+const ALLW = (() => { const seen = new Set(), out = []; for (const w of [...Object.values(WORDS).flat(), ...VOCAB]) { const k = w[0].toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(w); } } return out; })();
+const findW = word => ALLW.find(w => w[0] === word);
+const LVS = ['A2', 'B1', 'B2', 'C1'];
+const TOPICS = Object.keys(VOCAB_SRC);
+const addDays = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return dkey(d); };
+const GAPS = [1, 3, 7, 14, 30, 60];
+const dueWords = () => Object.entries(S.rev).filter(([, r]) => r.due <= today()).map(([w]) => findW(w)).filter(Boolean);
+function dailyWords() {
+  if (!S.daily || S.daily.d !== today()) {
+    const li = LVS.indexOf(S.wlevel), dist = w => { const i = LVS.indexOf(w[4] || 'B2'); return i === li ? 0 : i === li + 1 ? 1 : i === li - 1 ? 2 : 3 + Math.abs(i - li); };
+    const cand = VOCAB.filter(w => !S.known[w[0]] && !S.intro[w[0]] && !S.rev[w[0]]);
+    const seed = dayNo(); cand.sort((x, y) => dist(x) - dist(y) || ((ALLW.indexOf(x) * 7 + seed) % 13) - ((ALLW.indexOf(y) * 7 + seed) % 13));
+    const nw = cand.slice(0, S.wday).map(w => w[0]); nw.forEach(w => S.intro[w] = today());
+    S.daily = { d: today(), list: nw }; save();
+  }
+  return S.daily.list.map(findW).filter(Boolean);
+}
+function wordList(set) {
+  if (set === 'Today') return dailyWords();
+  if (set === 'Review') return dueWords();
+  if (set === 'My Words') return ALLW.filter(w => S.saved[w[0]]);
+  if (WORDS[set]) return WORDS[set];
+  return VOCAB.filter(w => w[5] === set && !(Object.values(WORDS).flat().some(x => x[0].toLowerCase() === w[0].toLowerCase())));
+}
+function markWord(w, ok) {
+  const r = S.rev[w] || { n: 0 };
+  if (ok) { S.known[w] = today(); r.n = Math.min(r.n + 1, GAPS.length); r.due = addDays(today(), GAPS[r.n - 1]); }
+  else { r.n = 0; r.due = addDays(today(), 1); delete S.known[w]; }
+  S.rev[w] = r; save();
+}
+let W = { set: 'Today', i: 0, show: false, quiz: false, q: null };
 V.words = () => {
-  const sets = [...Object.keys(WORDS), 'My Words'];
-  const list = W.set === 'My Words' ? Object.values(WORDS).flat().filter(w => S.saved[w[0]]) : WORDS[W.set];
+  const due = dueWords().length;
+  const sets = ['Today', ...(due ? ['Review'] : []), 'My Words', ...Object.keys(WORDS), ...TOPICS];
+  if (!sets.includes(W.set)) W.set = 'Today';
+  const list = wordList(W.set);
   if (W.i >= list.length) W.i = 0;
   const w = list[W.i];
   const knownN = list.filter(x => S.known[x[0]]).length;
+  const label = { Today: "Today's words", Review: 'Words to review', 'My Words': 'My Words' }[W.set] || W.set + ' set';
   let card;
-  if (!w) card = `<div class="card"><h3>No saved words yet</h3><p class="muted">Tap "${T('Save to My Words')}" on any word to keep it here.</p></div>`;
+  if (!w) card = W.set === 'My Words' ? `<div class="card"><h3>No saved words yet</h3><p class="muted">Tap "${T('Save to My Words')}" on any word to keep it here.</p></div>` : `<div class="card"><h3>All done here</h3><p class="muted">You have learned every word in this list. Try another topic.</p></div>`;
   else if (W.quiz) card = quizView(list);
   else card = `<div class="wcard"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150" style="position:absolute;right:-22px;top:70px"><g class="fl">${sphere(90, 70, 42, '#f4a08e')}</g><g class="fl2">${sphere(40, 120, 16, '#f7cd76')}</g></svg>
-   <div class="row between" style="position:relative"><span class="pill">${esc(w[1])} · ${W.i + 1} of ${list.length}</span><button class="iconbtn" id="say" aria-label="Listen" style="color:var(--coral2)">${ic('sound', 20, 2.4)}</button></div>
+   <div class="row between" style="position:relative"><span class="pill">${esc(w[1])}${w[4] ? ' · ' + w[4] : ''} · ${W.i + 1} of ${list.length}</span><button class="iconbtn" id="say" aria-label="Listen" style="color:var(--coral2)">${ic('sound', 20, 2.4)}</button></div>
    <div class="w" style="position:relative">${esc(w[0])}</div>
    ${W.show ? `<div class="bn" lang="bn" style="position:relative">${esc(w[2])}</div><p class="ex" style="position:relative">${esc(w[3])}</p>` : `<button class="btn gold" id="reveal" style="margin-top:auto;position:relative">Show Bangla meaning</button>`}</div>
-   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-    <button class="btn ghost" id="sv">${S.saved[w[0]] ? 'Saved' : T('Save to My Words')}</button><button class="btn dark" id="kn">${S.known[w[0]] ? 'Known' : T('I know this')}</button></div>
+   <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <button class="btn ghost" id="sv" style="padding:0 8px">${S.saved[w[0]] ? 'Saved' : 'Save'}</button><button class="btn ghost" id="ny" style="padding:0 8px">Not yet</button><button class="btn dark" id="kn" style="padding:0 8px">${S.known[w[0]] ? 'Known' : 'I know it'}</button></div>
    <div class="row between"><button class="btn ghost" id="prev">Previous</button><span class="muted">${knownN} of ${list.length} known</span><button class="btn ghost" id="next">Next</button></div>`;
-  return `<div class="pad stack"><div><p class="muted" style="font-weight:700">${W.set} set</p><h1>${T('Words')}</h1></div>
-  <div class="chips" role="group" aria-label="Word sets">${sets.map(s => `<button data-set="${s}" aria-pressed="${s === W.set}">${s}</button>`).join('')}</div>
+  return `<div class="pad stack"><div><p class="muted" style="font-weight:700">${esc(label)}</p><h1>${T('Words')}</h1></div>
+  <div class="chips" role="group" aria-label="Word sets">${sets.map(s => `<button data-set="${esc(s)}" aria-pressed="${s === W.set}">${s === 'Review' ? `Review (${due})` : esc(s)}</button>`).join('')}</div>
+  ${W.set === 'Today' ? `<p class="small muted" style="margin:-4px 0 0">${S.wday} new words a day at level ${S.wlevel}. Words you mark "Not yet" come back tomorrow; words you know come back later for review. Change this in <a href="#settings">Settings</a>.</p>` : ''}
   ${card}
   ${!W.quiz && list.length ? `<button class="card row" id="quiz" style="text-align:left;width:100%"><span class="ball g">Aa</span><span style="flex:1"><b>${T('Spelling quiz')}</b><br><span class="muted">Hear the word, then type it</span></span><b style="color:var(--p2)">Start</b></button>` : ''}
-  <details class="card"><summary style="font-weight:800;cursor:pointer">All words in this set</summary><div class="stack" style="gap:8px;margin-top:10px">${list.map((x, i) => `<button class="row" data-go="${i}" style="text-align:left"><b style="flex:1">${esc(x[0])}</b><span lang="bn" class="bn muted">${esc(x[2])}</span>${S.known[x[0]] ? `<span class="ball g" style="width:24px;height:24px;border-radius:8px">${ic('check', 14, 3)}</span>` : ''}</button>`).join('')}</div></details></div>`;
+  <details class="card"><summary style="font-weight:800;cursor:pointer">All words in this list (${list.length})</summary><div class="stack" style="gap:8px;margin-top:10px">${list.map((x, i) => `<button class="row" data-go="${i}" style="text-align:left"><b style="flex:1">${esc(x[0])}</b><span lang="bn" class="bn muted">${esc(x[2])}</span>${S.known[x[0]] ? `<span class="ball g" style="width:24px;height:24px;border-radius:8px">${ic('check', 14, 3)}</span>` : ''}</button>`).join('')}</div></details>
+  <p class="small muted">${ALLW.length} words in Kotha · ${Object.keys(S.known).length} known</p></div>`;
 };
 function quizView(list) {
   if (!W.q) { const w = list[Math.floor(Math.random() * list.length)]; W.q = { w, r: null }; }
@@ -172,7 +207,7 @@ function quizView(list) {
   ${r === null ? `<button class="btn pri" id="qc">Check</button>` : `<p style="font-weight:800;color:${r ? 'var(--p2)' : 'var(--coral2)'}">${r ? 'Correct!' : 'Not quite. It is spelled: ' + esc(w[0])}</p><button class="btn pri" id="qn">Next word</button>`}</div>`;
 }
 function bindWords() {
-  const list = W.set === 'My Words' ? Object.values(WORDS).flat().filter(w => S.saved[w[0]]) : WORDS[W.set];
+  const list = wordList(W.set);
   const w = list[W.i];
   main.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { W = { set: b.dataset.set, i: 0, show: false, quiz: false, q: null }; render(); });
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { W.i = +b.dataset.go; W.show = false; W.quiz = false; render(); scrollTo(0, 0); });
@@ -180,13 +215,14 @@ function bindWords() {
   on('say', () => say(w[0]));
   on('reveal', () => { W.show = true; render(); });
   on('sv', () => { S.saved[w[0]] ? delete S.saved[w[0]] : S.saved[w[0]] = today(); save(); render(); });
-  on('kn', () => { S.known[w[0]] = today(); save(); const k = Object.keys(S.known).length; if (k % 10 === 0 || !S.days[today()]?.words) log('words'); W.i = (W.i + 1) % list.length; W.show = false; render(); });
+  on('ny', () => { markWord(w[0], false); toast('It will come back tomorrow.'); W.i = (W.i + 1) % list.length; W.show = false; render(); });
+  on('kn', () => { markWord(w[0], true); const k = Object.keys(S.known).length; if (k % 10 === 0 || !S.days[today()]?.words) log('words'); W.i = (W.i + 1) % list.length; W.show = false; render(); });
   on('prev', () => { W.i = (W.i - 1 + list.length) % list.length; W.show = false; render(); });
   on('next', () => { W.i = (W.i + 1) % list.length; W.show = false; render(); });
   on('quiz', () => { W.quiz = true; W.q = null; render(); });
   on('qx', () => { W.quiz = false; render(); });
   on('qs', () => say(W.q.w[0], .85));
-  on('qc', () => { const a = main.querySelector('#qa').value.trim().toLowerCase(); W.q.r = a === W.q.w[0].toLowerCase(); if (W.q.r) { S.known[W.q.w[0]] = today(); log('words'); } else save(); render(); });
+  on('qc', () => { const a = main.querySelector('#qa').value.trim().toLowerCase(); W.q.r = a === W.q.w[0].toLowerCase(); if (W.q.r) { markWord(W.q.w[0], true); log('words'); } else markWord(W.q.w[0], false); render(); });
   on('qn', () => { W.q = null; render(); setTimeout(() => main.querySelector('#qa')?.focus(), 50); });
   const qa = main.querySelector('#qa'); if (qa) qa.onkeydown = e => { if (e.key === 'Enter') main.querySelector('#qc,#qn')?.click(); };
 }
@@ -462,7 +498,7 @@ V.settings = () => {
   <div class="card stack" style="background:linear-gradient(165deg,var(--p1),var(--p2));color:#fff">
    <div><label class="l" for="nm" style="color:#e2f4ec">Your name</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="Your name"></div>
    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="tg" style="color:#e2f4ec">Target band</label><input type="number" id="tg" min="4" max="9" step="0.5" value="${S.target}"></div><div><label class="l" for="ex" style="color:#e2f4ec">Exam date</label><input type="date" id="ex" value="${esc(S.exam)}"></div></div>
-   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
+   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wd" style="color:#e2f4ec">New words a day</label><select id="wd">${[5, 10, 15, 20].map(n => `<option ${n === S.wday ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wl" style="color:#e2f4ec">Word level</label><select id="wl">${LVS.map(n => `<option ${n === S.wlevel ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
   <div><h3>App language</h3><div class="seg" style="margin-top:8px"><button data-lang="en" aria-pressed="${S.lang === 'en'}">English</button><button data-lang="bn" aria-pressed="${S.lang === 'bn'}" class="bn">বাংলা</button></div></div>
   <div><h3>AI teacher for feedback</h3><p class="muted">The first four are free. Your key stays only on this device.</p>
    <div class="stack" style="gap:8px;margin-top:10px">${Object.entries(PROV).map(([k, v]) => `<button class="opt" data-p="${k}" aria-pressed="${k === p}"><span class="ball" style="background:radial-gradient(circle at 30% 25%,${shade(v.c, .45)},${v.c} 50%,${shade(v.c, -.35)})">${v.l}</span><span style="flex:1"><b>${v.n}</b> ${v.free ? '<span class="small" style="background:var(--t1);color:var(--p2);padding:2px 8px;border-radius:8px;font-weight:800">Free</span>' : ''}<br><span class="small muted">${v.d}</span></span></button>`).join('')}</div></div>
@@ -483,8 +519,8 @@ const GUIDE = {
 const LINK = { gemini: 'https://aistudio.google.com/app/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', claude: 'https://console.anthropic.com/' };
 let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
 function bindSettings() {
-  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; save(); };
-  ['nm', 'tg', 'ex', 'gl', 'td'].forEach(i => $('#' + i).onchange = sv);
+  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; const nw = +$('#wd').value, nl = $('#wl').value; if (nw !== S.wday || nl !== S.wlevel) { S.wday = nw; S.wlevel = nl; if (S.daily?.d === today()) { S.daily.list.forEach(w => { if (!S.known[w] && !S.rev[w]) delete S.intro[w]; }); S.daily = null; } } save(); };
+  ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl'].forEach(i => $('#' + i).onchange = sv);
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -505,8 +541,8 @@ const weekDays = () => { const w = weekNo(), out = []; for (let i = 0; i < 7; i+
 const normA = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const bandOf = (ok, n) => ieltsRound(3 + 6 * ok / n);
 function weekWords() {
-  const days = new Set(weekDays()), all = Object.values(WORDS).flat();
-  let list = all.filter(w => days.has(S.known[w[0]]) || days.has(S.saved[w[0]]));
+  const days = new Set(weekDays()), all = ALLW;
+  let list = all.filter(w => days.has(S.known[w[0]]) || days.has(S.saved[w[0]]) || days.has(S.intro[w[0]]));
   const rest = all.filter(w => !list.includes(w)); let i = weekNo() * 7;
   while (list.length < 8 && rest.length) list.push(rest.splice(i++ % rest.length, 1)[0]);
   return list.slice(0, 8);
@@ -542,7 +578,7 @@ V.test = () => {
      <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" id="tprev" style="flex:1">Preview</button><button class="btn ghost" id="tnewq" style="flex:1">New test</button></div>
      <p class="small muted">Preview lets you look through every part without answering. It is not scored.</p>`;
   } else if (st === 1) {
-    const all = Object.values(WORDS).flat();
+    const all = ALLW;
     body = `<div class="card"><h3>Part 1 · This week's words</h3><p class="muted small">Read the Bangla meaning and type the English word.</p></div>
      ${R.words.map((w, i) => { const x = all.find(a => a[0] === w); return `<div class="card"><div class="small muted">${i + 1}. ${esc(x[1])}</div><p class="bn" lang="bn" style="font-size:20px;font-weight:700;margin:4px 0 8px">${esc(x[2])}</p><input type="text" data-w="${i}" value="${esc(R.wa[i] || '')}" placeholder="English word" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`; }).join('')}${nav()}`;
   } else if (st === 2) {
@@ -577,7 +613,7 @@ function qsHTML(qs, ans, pre) {
 }
 function markQs(qs, ans) { return qs.map((q, i) => q.length === 2 ? q[1].split('|').some(x => normA(ans[i] || '') === normA(x)) : ans[i] === q[2]); }
 function scoreRun(R) {
-  const t = curTest(), all = Object.values(WORDS).flat();
+  const t = curTest(), all = ALLW;
   const wOk = R.words.map((w, i) => normA(R.wa[i] || '') === normA(w));
   const rOk = markQs(t.reading.qs, R.ra), lOk = markQs(t.listening.qs, R.la);
   return { wOk, rOk, lOk, wq: `${wOk.filter(Boolean).length}/${wOk.length}`, R: bandOf(rOk.filter(Boolean).length, rOk.length), L: bandOf(lOk.filter(Boolean).length, lOk.length), all };
