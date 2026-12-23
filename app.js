@@ -233,18 +233,31 @@ const allBooks = () => [...S.mybooks.map(b => ({ ...b, mine: true })), ...BOOKS]
 V.read = () => {
   const lv = LV === 'All' ? LEVELS.map(l => l[0]) : [LV];
   const mine = S.mybooks;
-  const bk = b => { const p = S.pos[b.id]; const n = b.n || b.s?.length || 1; return `<a class="bk" href="#book-${encodeURIComponent(b.id)}">${coverSVG(b)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '')}${p ? ' · ' + Math.round(Math.min(1, (p + 1) / n) * 100) + '%' : ''}</div></a>`; };
+  const bk = b => { const p = S.pos[b.id]; const n = b.n || b.s?.length || 1; if (b.link) return `<a class="bk" href="${esc(b.src)}" target="_blank" rel="noopener">${coverSVG(b)}<div class="t">${esc(b.title)}</div><div class="a">↗ Opens website</div></a>`; return `<a class="bk" href="#book-${encodeURIComponent(b.id)}">${coverSVG(b)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '')}${p ? ' · ' + Math.round(Math.min(1, (p + 1) / n) * 100) + '%' : ''}</div></a>`; };
   return `<div class="pad stack"><div class="row between"><div><p class="muted" style="font-weight:700">Free classics and your own books</p><h1>${T('Library')}</h1></div><a class="btn pri" href="#add">${ic('plus', 18, 2.8)}${T('Add book')}</a></div>
   <div class="chips" role="group" aria-label="Level">${['All', ...LEVELS.map(l => l[0])].map(l => `<button data-lv="${l}" aria-pressed="${l === LV}">${l}</button>`).join('')}</div>
   ${mine.length ? `<div class="card" style="background:linear-gradient(160deg,var(--t1),var(--t2))"><h3>${T('Your books')}</h3><div class="shelf" style="margin-top:8px">${mine.filter(b => lv.includes(b.level)).map(bk).join('') || '<p class="muted">None at this level yet.</p>'}</div></div>` : ''}
   ${lv.map(l => { const L = LEVELS.find(x => x[0] === l); const bs = allBooks().filter(b => b.level === l); return `<section><div class="row between"><h3>${l} · ${S.lang === 'bn' ? L[2] : L[1]}</h3><span class="small muted">${bs.length} ${bs.length === 1 ? 'book' : 'books'}</span></div>
    <div class="shelf" style="margin-top:8px">${bs.map(bk).join('')}<a class="addslot" href="#add-${l}">${ic('plus', 26, 2.6)}Add to ${l}</a></div><div class="plank"></div></section>`; }).join('')}
-  <p class="small muted">Stories are retold or quoted from free public-domain classics. Each book links to the full original on Project Gutenberg.</p></div>`;
+  ${RES.map(([g, d, items]) => `<div class="card"><h3>${g}</h3><p class="small muted" style="margin-top:2px">${d}</p><div class="stack" style="gap:6px;margin-top:10px">${items.map(([n, u, x]) => `<a class="row" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;padding:8px 4px"><span class="ball g" style="width:34px;height:34px;border-radius:12px">↗</span><span style="flex:1"><b>${n}</b><br><span class="small muted">${x}</span></span></a>`).join('')}</div></div>`).join('')}
+  <p class="small muted">Stories are retold or quoted from free public-domain classics. Each book links to the full original on Project Gutenberg. The free resources are other websites; Kotha only links to them.</p></div>`;
 };
+const RES = [
+ ['Free resources for English learners', 'Lessons and stories written for learners, sorted by level.', [
+  ['British Council LearnEnglish', 'https://learnenglish.britishcouncil.org/', 'Reading, listening, speaking and grammar by level (A1 to C1)'],
+  ['British Council: free IELTS practice', 'https://takeielts.britishcouncil.org/', 'Official free IELTS practice tests and tips'],
+  ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish/', 'Short lessons, news English and pronunciation videos'],
+  ['ESL Reading', 'https://www.eslreading.org/', 'Graded reading and listening passages'],
+  ['Linguapress', 'https://linguapress.com/', 'Short stories and articles with audio, by level']]],
+ ['Free classic books', 'Public-domain classics, free to read, download and listen to. Mostly B2 and above.', [
+  ['Project Gutenberg', 'https://www.gutenberg.org/', 'Over 70,000 free e-books (EPUB, PDF and text)'],
+  ['Standard Ebooks', 'https://standardebooks.org/', 'Classic books with a clean, modern layout'],
+  ['LibriVox', 'https://librivox.org/', 'Free audiobooks of classics, great for listening practice']]]
+];
 function bindRead() { main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LV = b.dataset.lv; render(); }); }
 
 // Add a book
-let AB = { title: '', author: '', level: 'B1', color: '#23a37f', text: '', suggest: null, file: '' };
+let AB = { title: '', author: '', level: 'B1', color: '#23a37f', text: '', suggest: null, file: '', url: '' };
 const COLORS = ['#23a37f', '#3f8fd8', '#e8902a', '#e0607e', '#5b48c2', '#243a4f'];
 function guessLevel(text) {
   const ss = splitSentences(text).slice(0, 200); if (!ss.length) return null;
@@ -261,6 +274,7 @@ V.add = (lv) => {
    <span><b>${AB.file ? esc(AB.file) : 'Upload a book or story'}</b><br><span class="muted">${AB.text ? splitSentences(AB.text).length + ' sentences found' : 'PDF, EPUB or text file'}</span></span></label>
   <input type="file" id="file" accept=".txt,.pdf,.epub,text/plain,application/pdf,application/epub+zip" hidden>
   <details ${AB.text && !AB.file ? 'open' : ''}><summary class="muted" style="cursor:pointer;font-weight:700">Or paste the text</summary><textarea id="paste" rows="6" style="margin-top:8px" placeholder="Paste a story, article or chapter here">${AB.file ? '' : esc(AB.text)}</textarea></details>
+  <div class="card" style="padding:12px 14px"><label class="l" for="burl">Or add a link to a book on any website</label><input type="url" id="burl" value="${esc(AB.url)}" placeholder="https://www.gutenberg.org/ebooks/1342" inputmode="url" autocomplete="off"><p class="small muted" style="margin-top:6px">A link-only book opens on its own website, so tap-to-translate works only for uploaded or pasted text. You can add both a file and a link.</p></div>
   <div><label class="l" for="bt">Title</label><input type="text" id="bt" value="${esc(AB.title)}" placeholder="For example: The Secret Garden"></div>
   <div><label class="l" for="ba">Author</label><input type="text" id="ba" value="${esc(AB.author)}" placeholder="Optional"></div>
   <div><div class="row between"><span class="l">${T('Choose a level')}</span>${AB.suggest ? `<span class="small" style="font-weight:800;color:var(--p2)">Suggested: ${AB.suggest}</span>` : ''}</div>
@@ -293,7 +307,7 @@ async function readFile(f) {
   return f.text();
 }
 function bindAdd() {
-  const keep = () => { AB.title = $('#bt').value; AB.author = $('#ba').value; const p = $('#paste').value; if (p.trim()) { AB.text = p; AB.file = ''; } };
+  const keep = () => { AB.title = $('#bt').value; AB.author = $('#ba').value; AB.url = $('#burl').value.trim(); const p = $('#paste').value; if (p.trim()) { AB.text = p; AB.file = ''; } };
   main.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { keep(); AB.level = b.dataset.l; render(); });
   main.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { keep(); AB.color = b.dataset.c; render(); });
   $('#paste').onchange = () => { keep(); AB.suggest = guessLevel(AB.text); if (AB.suggest) AB.level = AB.suggest; render(); };
@@ -304,13 +318,14 @@ function bindAdd() {
   };
   $('#savebook').onclick = async () => {
     keep(); const ss = splitSentences(AB.text);
-    if (ss.length < 2) return toast('Add a file or paste some text first.');
+    let url = ''; if (AB.url) { try { const u = new URL(AB.url.includes('://') ? AB.url : 'https://' + AB.url); if (!/^https?:$/.test(u.protocol)) throw 0; url = u.href; } catch (e) { return toast('That link does not look right. It should start with https://'); } }
+    if (ss.length < 2 && !url) return toast('Add a file, paste some text or add a link first.');
     if (!AB.title.trim()) return toast('Please type a title.');
     const id = 'my' + Date.now().toString(36);
-    const meta = { id, title: AB.title.trim(), author: AB.author.trim(), level: AB.level, color: AB.color, art: 'book', n: ss.length };
-    try { await dbPut('books', { id, s: ss.map(x => [x, null]) }); } catch (e) { return toast('Could not save the book on this device.'); }
-    S.mybooks.unshift(meta); save(); AB = { title: '', author: '', level: 'B1', color: '#23a37f', text: '', suggest: null, file: '' };
-    toast('Added to your ' + meta.level + ' shelf'); go('book-' + id);
+    const meta = { id, title: AB.title.trim(), author: AB.author.trim(), level: AB.level, color: AB.color, art: 'book', n: ss.length, src: url, link: ss.length < 2 };
+    if (!meta.link) try { await dbPut('books', { id, s: ss.map(x => [x, null]) }); } catch (e) { return toast('Could not save the book on this device.'); }
+    S.mybooks.unshift(meta); save(); AB = { title: '', author: '', level: 'B1', color: '#23a37f', text: '', suggest: null, file: '', url: '' };
+    toast('Added to your ' + meta.level + ' shelf'); if (meta.link) { LV = meta.level; go('read'); } else go('book-' + id);
   };
 }
 
@@ -331,7 +346,7 @@ V.book = async (id) => {
   <div class="card row" style="background:linear-gradient(160deg,var(--warm1),var(--warm2));gap:14px;padding:12px"><div style="width:84px;flex:none">${coverSVG(b, 64, 88)}</div><p class="small" style="color:#5c3d00">Tap any sentence to see its Bangla meaning, hear it, or highlight it.</p></div>
   <div class="text">${rows}</div>
   <div class="row between"><button class="btn ghost" id="pp" ${RD.page ? '' : 'disabled'}>Previous</button>${RD.page === pages - 1 ? `<button class="btn pri" id="fin">Finish story</button>` : `<button class="btn pri" id="np">Next page</button>`}</div>
-  ${b.src ? `<a class="small" href="${b.src}" target="_blank" rel="noopener">Read the full original free on Project Gutenberg</a>` : ''}</div>
+  ${b.src ? `<a class="small" href="${esc(b.src)}" target="_blank" rel="noopener">${b.mine ? 'Open the original website' : 'Read the full original free on Project Gutenberg'}</a>` : ''}</div>
   ${s ? `<div class="sheet"><div class="row between"><span class="small" style="color:#b9d3c9;font-weight:600">Bangla meaning</span><button id="xs" aria-label="Close" style="color:#fff;width:44px;height:44px">✕</button></div>
    <p class="bn" lang="bn" id="bnout">${s[1] ? esc(s[1]) : '<span style="opacity:.7;font-size:16px">Not translated yet.</span>'}</p>
    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="ls">Listen</button><button class="btn gold" id="hlb">${hl.includes(RD.sel) ? 'Remove highlight' : 'Highlight'}</button>${s[1] ? '' : `<button class="btn line" id="tr">Translate</button>`}</div></div>` : ''}`;

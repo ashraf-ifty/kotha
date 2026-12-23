@@ -1,6 +1,6 @@
 // Kotha starter content. All stories are public-domain tales, retold or quoted.
 const BOOKS = [
-{id:'lion',title:'The Lion and the Mouse',author:'Aesop',level:'A1',color:'#e8902a',art:'crown',src:'https://www.gutenberg.org/ebooks/search/?query=aesop+fables',s:[
+{id:'lion',title:'The Lion and the Mouse',author:'Aesop',level:'A1',color:'#e8902a',art:'crown',src:'https://www.gutenberg.org/ebooks/21',s:[
 ['A big lion is sleeping under a tree.','একটি বড় সিংহ একটি গাছের নিচে ঘুমাচ্ছে।'],
 ['A little mouse runs over his nose.','একটি ছোট্ট ইঁদুর তার নাকের ওপর দিয়ে দৌড়ে যায়।'],
 ['The lion wakes up and catches the mouse.','সিংহটি জেগে ওঠে এবং ইঁদুরটিকে ধরে ফেলে।'],
@@ -10,7 +10,7 @@ const BOOKS = [
 ['The mouse hears him and comes quickly.','ইঁদুরটি তার ডাক শুনে দ্রুত চলে আসে।'],
 ['She cuts the net with her small teeth.','সে তার ছোট দাঁত দিয়ে জালটি কেটে দেয়।'],
 ['Now the lion is free. Little friends can be great friends.','এখন সিংহটি মুক্ত। ছোট বন্ধুরাও বড় বন্ধু হতে পারে।']]},
-{id:'hare',title:'The Tortoise and the Hare',author:'Aesop',level:'A1',color:'#2e9c6a',art:'gift',src:'https://www.gutenberg.org/ebooks/search/?query=aesop+fables',s:[
+{id:'hare',title:'The Tortoise and the Hare',author:'Aesop',level:'A1',color:'#2e9c6a',art:'gift',src:'https://www.gutenberg.org/ebooks/21',s:[
 ['The hare is very fast. He likes to run.','খরগোশটি খুব দ্রুত। সে দৌড়াতে ভালোবাসে।'],
 ['The tortoise is very slow.','কচ্ছপটি খুব ধীর।'],
 ['"Let\'s have a race," says the tortoise.','"চলো একটা দৌড় প্রতিযোগিতা করি," কচ্ছপটি বলে।'],
@@ -20,7 +20,7 @@ const BOOKS = [
 ['The tortoise walks and walks. He does not stop.','কচ্ছপটি হাঁটতেই থাকে। সে থামে না।'],
 ['The hare wakes up, but it is too late. The tortoise wins!','খরগোশটি জেগে ওঠে, কিন্তু তখন অনেক দেরি হয়ে গেছে। কচ্ছপটি জিতে যায়!'],
 ['Slow and steady wins the race.','ধীর কিন্তু অবিচল থাকলেই জয় আসে।']]},
-{id:'pigs',title:'The Three Little Pigs',author:'English folk tale',level:'A2',color:'#e0607e',art:'house',src:'https://www.gutenberg.org/ebooks/search/?query=english+fairy+tales+jacobs',s:[
+{id:'pigs',title:'The Three Little Pigs',author:'English folk tale',level:'A2',color:'#e0607e',art:'house',src:'https://www.gutenberg.org/ebooks/7439',s:[
 ['Once upon a time, three little pigs left home to build their own houses.','একসময় তিনটি ছোট শূকরছানা নিজেদের ঘর বানাতে বাড়ি ছেড়ে গেল।'],
 ['The first pig was lazy, so he built a house of straw.','প্রথম শূকরছানাটি অলস ছিল, তাই সে খড় দিয়ে একটি ঘর বানাল।'],
 ['The second pig built a house of sticks because it was quick and easy.','দ্বিতীয়টি কাঠি দিয়ে ঘর বানাল, কারণ তা দ্রুত আর সহজ ছিল।'],
@@ -31,7 +31,7 @@ const BOOKS = [
 ['The wolf huffed and puffed, but he could not blow the brick house down.','নেকড়েটি অনেক জোরে ফুঁ দিল, কিন্তু ইটের ঘরটি ভাঙতে পারল না।'],
 ['Finally, he gave up and ran away into the forest.','অবশেষে সে হাল ছেড়ে বনের দিকে পালিয়ে গেল।'],
 ['The pigs learned that hard work keeps you safe.','শূকরছানারা শিখল যে কঠোর পরিশ্রম তোমাকে নিরাপদ রাখে।']]},
-{id:'peter',title:'The Tale of Peter Rabbit',author:'Beatrix Potter',level:'A2',color:'#3f8fd8',art:'cup',src:'https://www.gutenberg.org/ebooks/search/?query=peter+rabbit',s:[
+{id:'peter',title:'The Tale of Peter Rabbit',author:'Beatrix Potter',level:'A2',color:'#3f8fd8',art:'cup',src:'https://www.gutenberg.org/ebooks/14838',s:[
 ['Peter was a little rabbit who lived with his mother and three sisters.','পিটার ছিল একটি ছোট খরগোশ, যে তার মা আর তিন বোনের সঙ্গে থাকত।'],
 ['One morning, his mother said, "Don\'t go into Mr. McGregor\'s garden."','এক সকালে তার মা বলল, "মিস্টার ম্যাকগ্রেগরের বাগানে যেও না।"'],
 ['His sisters went to pick blackberries, but Peter was naughty.','তার বোনেরা ব্ল্যাকবেরি তুলতে গেল, কিন্তু পিটার ছিল দুষ্টু।'],
@@ -41,7 +41,7 @@ const BOOKS = [
 ['At last he found the gate and escaped under it.','অবশেষে সে গেটটি খুঁজে পেল এবং তার নিচ দিয়ে পালিয়ে গেল।'],
 ['That night Peter felt ill, and his mother gave him some tea.','সে রাতে পিটার অসুস্থ বোধ করল, আর তার মা তাকে একটু চা দিল।'],
 ['His good sisters had bread, milk and blackberries for supper.','তার লক্ষ্মী বোনেরা রাতের খাবারে রুটি, দুধ আর ব্ল্যাকবেরি খেল।']]},
-{id:'elves',title:'The Elves and the Shoemaker',author:'Brothers Grimm',level:'B1',color:'#2f6fd6',art:'spool',src:'https://www.gutenberg.org/ebooks/search/?query=grimm+fairy+tales',s:[
+{id:'elves',title:'The Elves and the Shoemaker',author:'Brothers Grimm',level:'B1',color:'#2f6fd6',art:'spool',src:'https://www.gutenberg.org/ebooks/2591',s:[
 ['There was once a shoemaker who worked hard but became poorer every year.','একসময় এক মুচি ছিল, যে কঠোর পরিশ্রম করত কিন্তু প্রতি বছর আরও গরিব হয়ে যাচ্ছিল।'],
 ['In the end, he had only enough leather to make one pair of shoes.','শেষে তার কাছে মাত্র এক জোড়া জুতো বানানোর মতো চামড়া রইল।'],
 ['He cut the leather in the evening and went to bed, planning to finish in the morning.','সে সন্ধ্যায় চামড়াটি কেটে রাখল এবং সকালে কাজ শেষ করার পরিকল্পনা নিয়ে ঘুমাতে গেল।'],
@@ -53,7 +53,7 @@ const BOOKS = [
 ['To thank them, the wife made little shirts, trousers and coats for the elves.','তাদের ধন্যবাদ জানাতে স্ত্রী এলফদের জন্য ছোট্ট জামা, প্যান্ট আর কোট বানাল।'],
 ['The elves dressed happily, danced out of the door and were never seen again.','এলফরা খুশি হয়ে কাপড় পরল, নাচতে নাচতে দরজা দিয়ে বেরিয়ে গেল, আর তাদের আর কখনো দেখা যায়নি।'],
 ['But the shoemaker\'s luck stayed with him for the rest of his life.','কিন্তু মুচির সৌভাগ্য সারাজীবন তার সঙ্গেই রইল।']]},
-{id:'league',title:'The Red-Headed League',author:'Arthur Conan Doyle',level:'B2',color:'#243a4f',art:'glass',src:'https://www.gutenberg.org/ebooks/search/?query=adventures+of+sherlock+holmes',s:[
+{id:'league',title:'The Red-Headed League',author:'Arthur Conan Doyle',level:'B2',color:'#243a4f',art:'glass',src:'https://www.gutenberg.org/ebooks/1661',s:[
 ['One autumn morning, a stout pawnbroker called Jabez Wilson arrived at 221B Baker Street with a strange story.','এক শরতের সকালে জ্যাবেজ উইলসন নামে এক মোটাসোটা বন্ধকি কারবারি একটি অদ্ভুত গল্প নিয়ে ২২১বি বেকার স্ট্রিটে হাজির হলেন।'],
 ['His most noticeable feature was his blazing red hair.','তার সবচেয়ে চোখে পড়ার মতো বৈশিষ্ট্য ছিল তার জ্বলজ্বলে লাল চুল।'],
 ['His young assistant had shown him a newspaper advertisement for something called the Red-Headed League.','তার তরুণ সহকারী তাকে "রেড-হেডেড লিগ" নামের একটি সংস্থার পত্রিকার বিজ্ঞাপন দেখিয়েছিল।'],
@@ -64,7 +64,7 @@ const BOOKS = [
 ['He suspected that the job had been invented simply to keep Wilson away from his shop.','তিনি সন্দেহ করলেন যে চাকরিটি শুধু উইলসনকে তার দোকান থেকে দূরে রাখার জন্যই বানানো হয়েছিল।'],
 ['Beneath the shop, the assistant had been digging a tunnel towards the bank next door.','দোকানের নিচ দিয়ে সহকারীটি পাশের ব্যাংকের দিকে একটি সুড়ঙ্গ খুঁড়ছিল।'],
 ['That night, Holmes, Watson and the police waited in the dark vault and caught the thieves red-handed.','সেই রাতে হোমস, ওয়াটসন আর পুলিশ অন্ধকার ভল্টে অপেক্ষা করল এবং চোরদের হাতেনাতে ধরে ফেলল।']]},
-{id:'magi',title:'The Gift of the Magi',author:'O. Henry',level:'C1',color:'#b8394a',art:'gift',src:'https://www.gutenberg.org/ebooks/search/?query=gift+of+the+magi',s:[
+{id:'magi',title:'The Gift of the Magi',author:'O. Henry',level:'C1',color:'#b8394a',art:'gift',src:'https://www.gutenberg.org/ebooks/7256',s:[
 ['One dollar and eighty-seven cents.','এক ডলার সাতাশি সেন্ট।'],
 ['That was all.','এটুকুই ছিল।'],
 ['And sixty cents of it was in pennies.','আর তার মধ্যে ষাট সেন্টই ছিল এক পয়সার মুদ্রায়।'],
@@ -75,7 +75,7 @@ const BOOKS = [
 ['There was clearly nothing to do but flop down on the shabby little couch and howl.','জীর্ণ ছোট সোফায় ধপ করে বসে কান্নায় ভেঙে পড়া ছাড়া স্পষ্টতই আর কিছু করার ছিল না।'],
 ['So Della did it.','তাই ডেলা সেটাই করল।'],
 ['Which instigates the moral reflection that life is made up of sobs, sniffles, and smiles, with sniffles predominating.','এ থেকে একটি নৈতিক ভাবনা জাগে যে জীবন গড়া কান্না, ফোঁপানি আর হাসি দিয়ে, যার মধ্যে ফোঁপানিই বেশি।']]},
-{id:'pride',title:'Pride and Prejudice',author:'Jane Austen',level:'C2',color:'#5b48c2',art:'cup',src:'https://www.gutenberg.org/ebooks/search/?query=pride+and+prejudice',s:[
+{id:'pride',title:'Pride and Prejudice',author:'Jane Austen',level:'C2',color:'#5b48c2',art:'cup',src:'https://www.gutenberg.org/ebooks/1342',s:[
 ['It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.','এটি সর্বজনস্বীকৃত সত্য যে, প্রচুর সম্পদের মালিক একজন অবিবাহিত পুরুষের অবশ্যই একজন স্ত্রীর প্রয়োজন।'],
 ['However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.','এমন একজন মানুষ যখন প্রথম কোনো পাড়ায় আসেন, তার অনুভূতি বা মতামত যত অজানাই থাকুক, আশপাশের পরিবারগুলোর মনে এই সত্য এতটাই গেঁথে থাকে যে তাকে তাদের কোনো না কোনো মেয়ের ন্যায্য সম্পত্তি বলে ধরে নেওয়া হয়।'],
 ['"My dear Mr. Bennet," said his lady to him one day, "have you heard that Netherfield Park is let at last?"','"প্রিয় মিস্টার বেনেট," একদিন তার স্ত্রী তাকে বললেন, "শুনেছ, নেদারফিল্ড পার্ক অবশেষে ভাড়া হয়ে গেছে?"'],
