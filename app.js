@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {} };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -174,8 +174,9 @@ function markWord(w, ok) {
 let W = { set: 'Today', i: 0, show: false, quiz: false, q: null };
 V.words = () => {
   const due = dueWords().length;
-  const sets = ['Today', ...(due ? ['Review'] : []), 'My Words', ...Object.keys(WORDS), ...TOPICS];
+  const sets = ['Today', 'Phrases', ...(due ? ['Review'] : []), 'My Words', ...Object.keys(WORDS), ...TOPICS];
   if (!sets.includes(W.set)) W.set = 'Today';
+  if (W.set === 'Phrases') return phrasesView(sets, due);
   const list = wordList(W.set);
   if (W.i >= list.length) W.i = 0;
   const w = list[W.i];
@@ -208,7 +209,61 @@ function quizView(list) {
   <div class="row"><button class="btn gold" id="qs">${ic('sound', 18)}Hear it</button><input type="text" id="qa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word"></div>
   ${r === null ? `<button class="btn pri" id="qc">Check</button>` : `<p style="font-weight:800;color:${r ? 'var(--p2)' : 'var(--coral2)'}">${r ? 'Correct!' : 'Not quite. It is spelled: ' + esc(w[0])}</p><button class="btn pri" id="qn">Next word</button>`}</div>`;
 }
+const PGROUPS = [...new Set(PHRASES.map(p => p[4]))];
+let PH = { g: 'Today', i: 0, heard: null, rec: null };
+function dailyPhrases() {
+  if (!S.pdaily || S.pdaily.d !== today()) {
+    const li = LVS.indexOf(S.wlevel), dist = p => { const i = LVS.indexOf(p[3]); return i <= li ? li - i : (i - li) * 2 + 1; };
+    const cand = PHRASES.filter(p => !S.pknown[p[0]] && !S.pintro[p[0]]).sort((x, y) => dist(x) - dist(y));
+    const list = cand.slice(0, 3).map(p => p[0]); list.forEach(p => S.pintro[p] = today());
+    S.pdaily = { d: today(), list }; save();
+  }
+  return S.pdaily.list.map(t => PHRASES.find(p => p[0] === t)).filter(Boolean);
+}
+const phraseList = () => PH.g === 'Today' ? dailyPhrases() : PHRASES.filter(p => p[4] === PH.g);
+const pwords = s => s.toLowerCase().replace(/[’']/g, "'").match(/[a-z0-9']+/g) || [];
+function phrasesView(sets, due) {
+  const list = phraseList(); if (PH.i >= list.length) PH.i = 0; const p = list[PH.i];
+  const heard = PH.heard ? new Set(pwords(PH.heard)) : null;
+  const shown = p ? (heard ? p[0].split(/(\s+)/).map(w => { const k = pwords(w)[0]; return k ? `<span style="color:${heard.has(k) ? '#bff2dc' : '#ffd0c4'};${heard.has(k) ? '' : 'text-decoration:underline wavy'}">${esc(w)}</span>` : esc(w); }).join('') : esc(p[0])) : '';
+  const score = p && heard ? Math.round(pwords(p[0]).filter(w => heard.has(w)).length / pwords(p[0]).length * 100) : null;
+  const card = !p ? `<div class="card"><h3>All done</h3><p class="muted">You know every phrase in this group. Try another group.</p></div>` : `<div class="wcard" style="min-height:0"><div class="row between" style="position:relative"><span class="pill">${esc(p[4])} · ${p[3]} · ${PH.i + 1} of ${list.length}</span><button class="iconbtn" id="psay" aria-label="Listen" style="color:var(--coral2)">${ic('sound', 20, 2.4)}</button></div>
+    <div style="position:relative;font-size:26px;font-weight:800;line-height:1.3;margin:14px 0 8px">${shown}</div>
+    <div class="bn" lang="bn" style="position:relative;font-size:19px">${esc(p[1])}</div>
+    <p class="ex" style="position:relative;margin-top:8px">${esc(p[2])}</p>
+    ${heard ? `<p style="position:relative;margin-top:8px;font-weight:700">${score >= 80 ? 'Great! ' : score >= 50 ? 'Nearly there. ' : 'Try again. '}${score}% of the words were heard.<br><span class="small" style="opacity:.85">Kotha heard: "${esc(PH.heard)}"</span></p>` : ''}</div>
+   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ${PH.rec ? 'dark' : 'red'}" id="pspeak">${PH.rec ? 'Listening… tap to stop' : 'Speak it'}</button><button class="btn dark" id="pknow">${S.pknown[p[0]] ? 'Known' : 'I can say it'}</button></div>
+   <div class="row between"><button class="btn ghost" id="pprev">Previous</button><span class="muted">${list.filter(x => S.pknown[x[0]]).length} of ${list.length} known</span><button class="btn ghost" id="pnext">Next</button></div>`;
+  return `<div class="pad stack"><div><p class="muted" style="font-weight:700">Everyday speaking phrases</p><h1>${T('Words')}</h1></div>
+  <div class="chips" role="group" aria-label="Word sets">${sets.map(s => `<button data-set="${esc(s)}" aria-pressed="${s === W.set}">${s === 'Review' ? `Review (${due})` : esc(s)}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Phrase groups">${['Today', ...PGROUPS].map(g => `<button data-pg="${esc(g)}" aria-pressed="${g === PH.g}">${g === 'Today' ? "Today's 3" : esc(g)}</button>`).join('')}</div>
+  ${PH.g === 'Today' ? `<p class="small muted" style="margin:-4px 0 0">3 new phrases a day near level ${S.wlevel}. Press Listen, then Speak it: green words were heard, red words were missed (works best in Chrome).</p>` : ''}
+  ${card}
+  <details class="card"><summary style="font-weight:800;cursor:pointer">All phrases in this list (${list.length})</summary><div class="stack" style="gap:8px;margin-top:10px">${list.map((x, i) => `<button class="row" data-pi="${i}" style="text-align:left;align-items:flex-start"><span style="flex:1"><b>${esc(x[0])}</b><br><span lang="bn" class="bn small muted">${esc(x[1])}</span></span>${S.pknown[x[0]] ? `<span class="ball g" style="width:24px;height:24px;border-radius:8px">${ic('check', 14, 3)}</span>` : ''}</button>`).join('')}</div></details>
+  <p class="small muted">${PHRASES.length} phrases in Kotha · ${Object.keys(S.pknown).length} known</p></div>`;
+}
+function stopPRec() { try { PH.rec?.stop(); } catch (e) { } PH.rec = null; }
+function bindPhrases() {
+  const list = phraseList(), p = list[PH.i];
+  const on = (id, f) => { const e = main.querySelector('#' + id); if (e) e.onclick = f; };
+  const move = d => { stopPRec(); PH.i = (PH.i + d + list.length) % list.length; PH.heard = null; render(); };
+  main.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { stopPRec(); PH = { g: b.dataset.pg, i: 0, heard: null, rec: null }; render(); });
+  main.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { stopPRec(); PH.i = +b.dataset.pi; PH.heard = null; render(); scrollTo(0, 0); });
+  on('psay', () => say(p[0], .9));
+  on('pprev', () => move(-1)); on('pnext', () => move(1));
+  on('pknow', () => { S.pknown[p[0]] = today(); log('speak'); save(); move(1); });
+  on('pspeak', () => {
+    if (PH.rec) { stopPRec(); return render(); }
+    const Rc = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rc) return toast('Speech checking needs Chrome. You can still listen and repeat.');
+    const r = new Rc(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = e => { PH.heard = e.results[0][0].transcript; };
+    r.onerror = e => { if (e.error === 'not-allowed') toast('Please allow the microphone.'); };
+    r.onend = () => { PH.rec = null; render(); };
+    try { r.start(); PH.rec = r; PH.heard = null; render(); } catch (e) { toast('Could not start the microphone.'); }
+  });
+}
 function bindWords() {
+  if (W.set === 'Phrases') { main.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { stopPRec(); W = { set: b.dataset.set, i: 0, show: false, quiz: false, q: null }; render(); }); return bindPhrases(); }
   const list = wordList(W.set);
   const w = list[W.i];
   main.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { W = { set: b.dataset.set, i: 0, show: false, quiz: false, q: null }; render(); });
