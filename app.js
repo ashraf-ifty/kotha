@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '' };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -294,6 +294,7 @@ V.read = () => {
   const bk = b => { const p = S.pos[b.id]; const n = b.n || b.s?.length || 1; if (b.link) return `<a class="bk" href="${esc(b.src)}" target="_blank" rel="noopener">${coverSVG(b)}<div class="t">${esc(b.title)}</div><div class="a">↗ Opens website</div></a>`; return `<a class="bk" href="#book-${encodeURIComponent(b.id)}">${coverSVG(b)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '')}${p ? ' · ' + Math.round(Math.min(1, (p + 1) / n) * 100) + '%' : ''}</div></a>`; };
   return `<div class="pad stack"><div class="row between"><div><p class="muted" style="font-weight:700">Free classics and your own books</p><h1>${T('Library')}</h1></div><a class="btn pri" href="#add">${ic('plus', 18, 2.8)}${T('Add book')}</a></div>
   <div class="chips" role="group" aria-label="Level">${['All', ...LEVELS.map(l => l[0])].map(l => `<button data-lv="${l}" aria-pressed="${l === LV}">${l}</button>`).join('')}</div>
+  ${readingCards()}
   ${mine.length ? `<div class="card" style="background:linear-gradient(160deg,var(--t1),var(--t2))"><h3>${T('Your books')}</h3><div class="shelf" style="margin-top:8px">${mine.filter(b => lv.includes(b.level)).map(bk).join('') || '<p class="muted">None at this level yet.</p>'}</div></div>` : ''}
   ${lv.map(l => { const L = LEVELS.find(x => x[0] === l); const bs = allBooks().filter(b => b.level === l); return `<section><div class="row between"><h3>${l} · ${S.lang === 'bn' ? L[2] : L[1]}</h3><span class="small muted">${bs.length} ${bs.length === 1 ? 'book' : 'books'}</span></div>
    <div class="shelf" style="margin-top:8px">${bs.map(bk).join('')}<a class="addslot" href="#add-${l}">${ic('plus', 26, 2.6)}Add to ${l}</a></div><div class="plank"></div></section>`; }).join('')}
@@ -312,7 +313,7 @@ const RES = [
   ['Standard Ebooks', 'https://standardebooks.org/', 'Classic books with a clean, modern layout'],
   ['LibriVox', 'https://librivox.org/', 'Free audiobooks of classics, great for listening practice']]]
 ];
-function bindRead() { main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LV = b.dataset.lv; render(); }); }
+function bindRead() { main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LV = b.dataset.lv; render(); }); bindAddApp(); }
 
 // Add a book
 let AB = { title: '', author: '', level: 'B1', color: '#23a37f', text: '', suggest: null, file: '', url: '' };
@@ -410,7 +411,7 @@ V.book = async (id) => {
    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="ls">Listen</button><button class="btn gold" id="hlb">${hl.includes(RD.sel) ? 'Remove highlight' : 'Highlight'}</button>${s[1] ? '' : `<button class="btn line" id="tr">Translate</button>`}</div></div>` : ''}`;
 };
 function bindBook() {
-  const b = RD.book; if (!b) return;
+  const b = RD.book; if (!b) return; if (b.s?.length) startReadTimer(b.id);
   main.querySelectorAll('.text [data-i]').forEach(e => e.onclick = () => { RD.sel = +e.dataset.i; S.pos[b.id] = Math.max(S.pos[b.id] || 0, RD.sel); save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
   on('allbn', () => { RD.allBn = !RD.allBn; render(); if (RD.allBn && b.mine) toast('Bangla shows for sentences you have translated.'); });
@@ -571,7 +572,7 @@ V.settings = () => {
   <div class="card stack" style="background:linear-gradient(165deg,var(--p1),var(--p2));color:#fff">
    <div><label class="l" for="nm" style="color:#e2f4ec">Your name</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="Your name"></div>
    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="tg" style="color:#e2f4ec">Target band</label><input type="number" id="tg" min="4" max="9" step="0.5" value="${S.target}"></div><div><label class="l" for="ex" style="color:#e2f4ec">Exam date</label><input type="date" id="ex" value="${esc(S.exam)}"></div></div>
-   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wd" style="color:#e2f4ec">New words a day</label><select id="wd">${[5, 10, 15, 20].map(n => `<option ${n === S.wday ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wl" style="color:#e2f4ec">Word level</label><select id="wl">${LVS.map(n => `<option ${n === S.wlevel ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
+   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wd" style="color:#e2f4ec">New words a day</label><select id="wd">${[5, 10, 15, 20].map(n => `<option ${n === S.wday ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wl" style="color:#e2f4ec">Word level</label><select id="wl">${LVS.map(n => `<option ${n === S.wlevel ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="rg" style="color:#e2f4ec">Reading goal (minutes a day)</label><select id="rg">${[5, 10, 15, 20, 30, 45, 60].map(n => `<option ${n === S.rgoal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
   <div><h3>App language</h3><div class="seg" style="margin-top:8px"><button data-lang="en" aria-pressed="${S.lang === 'en'}">English</button><button data-lang="bn" aria-pressed="${S.lang === 'bn'}" class="bn">বাংলা</button></div></div>
   <div><h3>AI teacher for feedback</h3><p class="muted">The first four are free. Your key stays only on this device.</p>
    <div class="stack" style="gap:8px;margin-top:10px">${Object.entries(PROV).map(([k, v]) => `<button class="opt" data-p="${k}" aria-pressed="${k === p}"><span class="ball" style="background:radial-gradient(circle at 30% 25%,${shade(v.c, .45)},${v.c} 50%,${shade(v.c, -.35)})">${v.l}</span><span style="flex:1"><b>${v.n}</b> ${v.free ? '<span class="small" style="background:var(--t1);color:var(--p2);padding:2px 8px;border-radius:8px;font-weight:800">Free</span>' : ''}<br><span class="small muted">${v.d}</span></span></button>`).join('')}</div></div>
@@ -592,8 +593,8 @@ const GUIDE = {
 const LINK = { gemini: 'https://aistudio.google.com/app/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', claude: 'https://console.anthropic.com/' };
 let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
 function bindSettings() {
-  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; setWords(+$('#wd').value, $('#wl').value); save(); };
-  ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl'].forEach(i => $('#' + i).onchange = sv);
+  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; S.rgoal = +$('#rg').value; setWords(+$('#wd').value, $('#wl').value); save(); };
+  ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl', 'rg'].forEach(i => $('#' + i).onchange = sv);
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -770,6 +771,58 @@ Reply ONLY with JSON: {"writing":{"overall":6,${crit}},"speaking":{"overall":6,$
   });
 }
 
+// ---------- reading timer and apps ----------
+const RT = { iv: null, id: null, paused: false };
+const rMin = k => Math.floor((S.rt[k] || 0) / 60);
+const fmtMin = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+function readStreak() { const d = new Date(); if (!(S.rt[dkey(d)] >= 60)) d.setDate(d.getDate() - 1); let n = 0; while (S.rt[dkey(d)] >= 60) { n++; d.setDate(d.getDate() - 1); } return n; }
+function pillHTML() { const s = S.rt[today()] || 0; return `<span style="width:10px;height:10px;border-radius:50%;background:${RT.paused ? '#9fb3ab' : '#f2b84b'};box-shadow:0 0 0 4px rgba(242,184,75,.3)"></span>⏱ ${Math.floor(s / 60)}:${pad(s % 60)} · goal ${S.rgoal} min <span style="opacity:.8">${RT.paused ? '▶' : '❚❚'}</span>`; }
+function startReadTimer(id) {
+  S.lastBook = id; save();
+  let p = document.getElementById('rpill');
+  if (!p) { p = document.createElement('button'); p.id = 'rpill'; p.setAttribute('aria-label', 'Reading timer: tap to pause or resume'); p.style.cssText = 'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;white-space:nowrap;background:linear-gradient(160deg,var(--ink2),var(--ink));color:#fff;padding:9px 16px;border-radius:999px;box-shadow:0 10px 22px rgba(15,38,32,.35);font-weight:800;font-size:14px'; p.onclick = () => { RT.paused = !RT.paused; p.innerHTML = pillHTML(); }; document.body.appendChild(p); }
+  p.innerHTML = pillHTML();
+  if (RT.iv && RT.id === id) return;
+  clearInterval(RT.iv); RT.id = id;
+  RT.iv = setInterval(() => {
+    if (RT.paused || document.hidden) return;
+    const k = today(), before = S.rt[k] || 0; S.rt[k] = before + 1; S.rtb[id] = (S.rtb[id] || 0) + 1;
+    if (before < S.rgoal * 60 && S.rt[k] >= S.rgoal * 60) { toast('Reading goal reached! 🎉'); log('read'); }
+    if (S.rt[k] % 10 === 0) save();
+    const el = document.getElementById('rpill'); if (el) el.innerHTML = pillHTML();
+  }, 1000);
+}
+function stopReadTimer() { if (RT.iv) { clearInterval(RT.iv); RT.iv = null; RT.id = null; save(); } document.getElementById('rpill')?.remove(); }
+const DEFAPPS = [['Google Play Books', 'https://play.google.com/books', '#3f8fd8', 'Your Play Books library'], ['Kindle', 'https://read.amazon.com/', '#243a4f', 'Kindle web reader'], ['Apple Books', 'https://www.apple.com/apple-books/', '#e8902a', 'On iPhone, iPad and Mac'], ['Libby', 'https://libbyapp.com/', '#5b48c2', 'Free library e-books']];
+function readingCards() {
+  const s = S.rt[today()] || 0, goal = S.rgoal * 60, f = Math.min(1, s / goal), c = 2 * Math.PI * 44;
+  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([d.toLocaleDateString('en-GB', { weekday: 'narrow' }), S.rt[dkey(d)] || 0, i === 0]); }
+  const wk = days.reduce((t, d) => t + d[1], 0), mx = Math.max(goal, ...days.map(d => d[1]));
+  const last = allBooks().find(b => b.id === S.lastBook && !b.link);
+  const per = Object.entries(S.rtb).filter(([, v]) => v >= 30).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, v]) => [allBooks().find(b => b.id === id), v]).filter(x => x[0]);
+  const left = Math.max(0, Math.ceil((goal - s) / 60)), ball = (col, l) => `<span class="ball" style="background:radial-gradient(circle at 30% 25%,${shade(col, .45)},${col} 50%,${shade(col, -.35)})">${l}</span>`;
+  const apps = [...DEFAPPS, ...S.apps.map(x => [x.n, x.u, '#23a37f', 'Your app'])];
+  return `<div class="grid2" style="align-items:start"><div class="card" style="background:linear-gradient(165deg,var(--p1),var(--p3));color:#fff">
+  <div class="row" style="gap:16px;align-items:center"><svg width="108" height="108" viewBox="0 0 112 112" aria-hidden="true" style="flex:none"><circle cx="56" cy="56" r="44" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"/><circle cx="56" cy="56" r="44" fill="none" stroke="#f2b84b" stroke-width="11" stroke-linecap="round" stroke-dasharray="${f * c} ${c}" transform="rotate(-90 56 56)"/><text x="56" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${Math.floor(s / 60)}</text><text x="56" y="76" text-anchor="middle" font-size="11" fill="#cdeee0">of ${S.rgoal} min</text></svg>
+  <div style="flex:1;min-width:0"><div class="small" style="color:#cdeee0;font-weight:800">Reading time today</div><div style="font-size:19px;font-weight:800;margin-top:2px">${left ? `${left} minute${left === 1 ? '' : 's'} to your goal` : 'Goal reached! 🎉'}</div><div class="small" style="color:#e5f6ef;margin-top:4px">🔥 ${readStreak()}-day reading streak</div>
+  ${last ? `<a class="btn gold" href="#book-${encodeURIComponent(last.id)}" style="height:40px;margin-top:10px">▶ Continue reading</a>` : `<p class="small" style="color:#e5f6ef;margin-top:8px">Open any book below. A timer counts your reading time.</p>`}</div></div>
+  <div style="margin-top:14px"><div class="small" style="color:#cdeee0;font-weight:800">Last 7 days · ${fmtMin(wk)}</div><div style="display:flex;gap:10px;align-items:flex-end;height:78px;margin-top:8px">${days.map(([d, v, t]) => `<div style="flex:1;text-align:center" title="${fmtMin(v)}"><div style="height:${Math.max(4, v / mx * 58)}px;border-radius:8px;background:${t ? 'linear-gradient(#ffe9a0,#f2b84b)' : 'rgba(255,255,255,.35)'}"></div><div class="small" style="margin-top:4px;color:#cdeee0">${d}</div></div>`).join('')}</div></div></div>
+  <div class="stack" style="gap:14px">${per.length ? `<div class="card"><h3>Time per book</h3><div class="stack" style="gap:10px;margin-top:10px">${per.map(([b, v]) => `<a class="row" href="#book-${encodeURIComponent(b.id)}" style="text-decoration:none;color:inherit">${ball(b.color || '#23a37f', b.level)}<span style="flex:1;min-width:0"><b class="small">${esc(b.title)}</b><div style="height:8px;background:#e6eee9;border-radius:6px;margin-top:4px"><i style="display:block;height:100%;width:${v / per[0][1] * 100}%;border-radius:6px;background:linear-gradient(90deg,var(--p1),var(--p2))"></i></div></span><b class="small">${fmtMin(v)}</b></a>`).join('')}</div></div>` : ''}
+  <div class="card" style="background:linear-gradient(160deg,#fff,var(--t1))"><div class="row between"><h3>Your reading apps</h3><button class="small" id="addapp" style="color:var(--p2);font-weight:800">+ Add app</button></div><p class="small muted" style="margin-top:2px">Tap to open your other book apps. Your books stay in those apps.</p>
+  <div style="display:flex;gap:14px;overflow:auto;margin-top:12px;padding-bottom:4px">${apps.map(([n, u, col, d]) => `<a href="${esc(u)}" target="_blank" rel="noopener" style="flex:none;width:92px;text-align:center;text-decoration:none;color:inherit"><span class="ball" style="width:54px;height:54px;border-radius:18px;font-size:22px;margin:0 auto;background:radial-gradient(circle at 30% 25%,${shade(col, .45)},${col} 50%,${shade(col, -.35)});box-shadow:0 8px 16px ${col}55">${esc(n[0].toUpperCase())}</span><div class="small" style="font-weight:800;margin-top:6px;line-height:1.2">${esc(n)}</div><div class="small muted" style="font-size:11px">${esc(d)}</div></a>`).join('')}</div>
+  <div class="row" style="margin-top:10px;background:var(--warm1);padding:10px 12px;border-radius:14px;gap:10px"><span aria-hidden="true">💡</span><span class="small">Found a hard sentence in another app? Copy it, then paste it into <a href="#add">Add book</a> to get Bangla tap-to-translate.</span></div></div></div></div>`;
+}
+function bindAddApp() {
+  const b = document.getElementById('addapp'); if (!b) return;
+  b.onclick = () => {
+    const l = modal(`<h3>Add a reading app</h3><p class="muted small" style="margin:4px 0 10px">Paste the app's website link. On a phone, many links open the app itself.</p><label class="l" for="apn">Name</label><input type="text" id="apn" placeholder="For example: Wattpad"><label class="l" for="apu" style="margin-top:8px">Link</label><input type="url" id="apu" placeholder="https://" inputmode="url">
+    ${S.apps.length ? `<div class="stack" style="gap:6px;margin-top:12px"><b class="small">Your apps</b>${S.apps.map((x, i) => `<div class="row"><span style="flex:1" class="small">${esc(x.n)}</span><button class="btn ghost" data-rma="${i}" style="height:36px" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}</div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="apok">Add</button><button class="btn ghost" data-close>Close</button></div>`);
+    l.querySelector('#apok').onclick = () => { const n = l.querySelector('#apn').value.trim(); let u = l.querySelector('#apu').value.trim(); try { u = new URL(u.includes('://') ? u : 'https://' + u); if (!/^https?:$/.test(u.protocol)) throw 0; } catch (e) { return toast('That link does not look right.'); } if (!n) return toast('Please type a name.'); S.apps.push({ n, u: u.href }); save(); closeModal(); render(); };
+    l.querySelectorAll('[data-rma]').forEach(x => x.onclick = () => { S.apps.splice(+x.dataset.rma, 1); save(); closeModal(); render(); });
+  };
+}
+
 // ---------- router ----------
 const BIND = { test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
@@ -777,6 +830,7 @@ async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
   let [r, ...rest] = h.split('-'); const arg = rest.join('-');
   if (!V[r]) r = 'today';
+  if (r !== 'book') stopReadTimer();
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   const my = ++seq; const html = await V[r](arg);
