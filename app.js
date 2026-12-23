@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '' };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {} };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -92,12 +92,13 @@ const IC = {
   progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
   test: '<path d="M9 3h6v3H9z"/><path d="M8 4.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
+  listen: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'
 };
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
-const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['speak', 'Speak'], ['write', 'Write']];
+const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['listen', 'Listen'], ['speak', 'Speak'], ['write', 'Write']];
 function chrome(r) {
-  const top = { book: 'read', add: 'read' }[r] || r;
+  const top = { book: 'read', add: 'read', video: 'listen' }[r] || r;
   $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
   $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
 }
@@ -572,7 +573,7 @@ V.settings = () => {
   <div class="card stack" style="background:linear-gradient(165deg,var(--p1),var(--p2));color:#fff">
    <div><label class="l" for="nm" style="color:#e2f4ec">Your name</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="Your name"></div>
    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="tg" style="color:#e2f4ec">Target band</label><input type="number" id="tg" min="4" max="9" step="0.5" value="${S.target}"></div><div><label class="l" for="ex" style="color:#e2f4ec">Exam date</label><input type="date" id="ex" value="${esc(S.exam)}"></div></div>
-   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wd" style="color:#e2f4ec">New words a day</label><select id="wd">${[5, 10, 15, 20].map(n => `<option ${n === S.wday ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wl" style="color:#e2f4ec">Word level</label><select id="wl">${LVS.map(n => `<option ${n === S.wlevel ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="rg" style="color:#e2f4ec">Reading goal (minutes a day)</label><select id="rg">${[5, 10, 15, 20, 30, 45, 60].map(n => `<option ${n === S.rgoal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
+   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wd" style="color:#e2f4ec">New words a day</label><select id="wd">${[5, 10, 15, 20].map(n => `<option ${n === S.wday ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="wl" style="color:#e2f4ec">Word level</label><select id="wl">${LVS.map(n => `<option ${n === S.wlevel ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="rg" style="color:#e2f4ec">Reading goal (minutes a day)</label><select id="rg">${[5, 10, 15, 20, 30, 45, 60].map(n => `<option ${n === S.rgoal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="lg" style="color:#e2f4ec">Listening goal (minutes a day)</label><select id="lg">${[5, 10, 15, 20, 30, 45, 60].map(n => `<option ${n === S.lgoal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
   <div><h3>App language</h3><div class="seg" style="margin-top:8px"><button data-lang="en" aria-pressed="${S.lang === 'en'}">English</button><button data-lang="bn" aria-pressed="${S.lang === 'bn'}" class="bn">বাংলা</button></div></div>
   <div><h3>AI teacher for feedback</h3><p class="muted">The first four are free. Your key stays only on this device.</p>
    <div class="stack" style="gap:8px;margin-top:10px">${Object.entries(PROV).map(([k, v]) => `<button class="opt" data-p="${k}" aria-pressed="${k === p}"><span class="ball" style="background:radial-gradient(circle at 30% 25%,${shade(v.c, .45)},${v.c} 50%,${shade(v.c, -.35)})">${v.l}</span><span style="flex:1"><b>${v.n}</b> ${v.free ? '<span class="small" style="background:var(--t1);color:var(--p2);padding:2px 8px;border-radius:8px;font-weight:800">Free</span>' : ''}<br><span class="small muted">${v.d}</span></span></button>`).join('')}</div></div>
@@ -593,8 +594,8 @@ const GUIDE = {
 const LINK = { gemini: 'https://aistudio.google.com/app/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', claude: 'https://console.anthropic.com/' };
 let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
 function bindSettings() {
-  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; S.rgoal = +$('#rg').value; setWords(+$('#wd').value, $('#wl').value); save(); };
-  ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl', 'rg'].forEach(i => $('#' + i).onchange = sv);
+  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; S.rgoal = +$('#rg').value; S.lgoal = +$('#lg').value; setWords(+$('#wd').value, $('#wl').value); save(); };
+  ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl', 'rg', 'lg'].forEach(i => $('#' + i).onchange = sv);
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -823,19 +824,110 @@ function bindAddApp() {
   };
 }
 
+// ---------- listening ----------
+// id: YouTube channel id where checked (its uploads play inside Kotha); otherwise the card opens YouTube.
+const CHANNELS = [
+ ['bbc', '6 Minute English', 'BBC Learning English', 'B1–B2', ['B1', 'B2'], '#c2452b', '6', 'UCHaHD477h-FeBbVh9Sh7syA', 'https://www.youtube.com/@bbclearningenglish'],
+ ['voa', 'VOA Learning English', 'Slow, clear American English', 'A2–B1', ['A2', 'B1'], '#3f8fd8', 'V', '', 'https://www.youtube.com/results?search_query=VOA+Learning+English'],
+ ['lucy', 'English with Lucy', 'British pronunciation and vocabulary', 'B1–B2', ['B1', 'B2'], '#e0607e', 'L', '', 'https://www.youtube.com/results?search_query=English+with+Lucy'],
+ ['liz', 'IELTS Liz', 'IELTS tips and lessons', 'IELTS', ['IELTS'], '#0f7a5f', 'I', 'UCKPpfQUSfHhesyjbskDKSEg', 'https://www.youtube.com/results?search_query=IELTS+Liz'],
+ ['teded', 'TED-Ed', 'Short animated talks', 'B2–C1', ['B2', 'C1'], '#e8902a', 'T', 'UCsooa4yRKGN_zEE8iknghZA', 'https://www.youtube.com/@TEDEd'],
+ ['ted', 'TED', 'Real talks at natural speed', 'C1–C2', ['C1'], '#243a4f', 'T', 'UCAuUUnT6oDeKwE6v1NGQxug', 'https://www.youtube.com/@TED']
+];
+let LF = 'All';
+const LT = { player: null, iv: null, key: null, playing: false };
+function ytParse(u) {
+  try { const x = new URL(u.includes('://') ? u : 'https://' + u); if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$|youtube-nocookie\.com$/.test(x.hostname)) return null;
+    const list = x.searchParams.get('list'); let v = x.searchParams.get('v');
+    if (!v && x.hostname.endsWith('youtu.be')) v = x.pathname.slice(1);
+    if (!v) { const m = x.pathname.match(/\/(embed|shorts|live)\/([\w-]{6,})/); if (m) v = m[2]; }
+    if (v && /^[\w-]{6,}$/.test(v)) return 'v.' + v; if (list && /^[\w-]+$/.test(list)) return 'p.' + list; } catch (e) { }
+  return null;
+}
+const ballC = (col, l, s = 46) => `<span class="ball" style="width:${s}px;height:${s}px;border-radius:16px;font-size:${Math.round(s / 2.6)}px;background:radial-gradient(circle at 30% 25%,${shade(col, .45)},${col} 50%,${shade(col, -.35)});box-shadow:0 8px 16px ${col}55">${l}</span>`;
+function vidInfo(k) {
+  const c = CHANNELS.find(c => 'c.' + c[0] === k); if (c) return { t: c[1] + ': latest videos', sub: c[2] + ' · ' + c[3] };
+  const m = S.vids.find(v => v.k === k); return { t: m?.t || 'My video', sub: (m?.l || 'My videos') };
+}
+V.listen = () => {
+  const s = S.lt[today()] || 0, goal = S.lgoal * 60, f = Math.min(1, s / goal), c = 2 * Math.PI * 36, left = Math.max(0, Math.ceil((goal - s) / 60));
+  let st = 0; { const d = new Date(); if (!(S.lt[dkey(d)] >= 60)) d.setDate(d.getDate() - 1); while (S.lt[dkey(d)] >= 60) { st++; d.setDate(d.getDate() - 1); } }
+  const chs = CHANNELS.filter(x => LF === 'All' || x[4].includes(LF));
+  const mine = S.vids.filter(v => LF === 'All' || LF === 'My videos' || v.l === LF);
+  const tag = x => `<span class="small" style="background:var(--t1);color:var(--p2);font-weight:800;padding:4px 10px;border-radius:10px;white-space:nowrap">${x}</span>`;
+  return `<div class="pad stack" style="max-width:900px;margin:0 auto"><div class="row between"><div><p class="muted" style="font-weight:700">Videos and talks</p><h1>Listen</h1></div><button class="btn pri" id="toadd">${ic('plus', 18, 2.8)}Add video</button></div>
+  <div class="card" style="background:linear-gradient(165deg,var(--ink2),var(--ink));color:#fff"><div class="row" style="gap:14px"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true" style="flex:none"><circle cx="44" cy="44" r="36" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="44" cy="44" r="36" fill="none" stroke="#f2b84b" stroke-width="9" stroke-linecap="round" stroke-dasharray="${f * c} ${c}" transform="rotate(-90 44 44)"/><text x="44" y="47" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${Math.floor(s / 60)}</text><text x="44" y="62" text-anchor="middle" font-size="10" fill="#b9d3c9">of ${S.lgoal} min</text></svg>
+  <div style="flex:1;min-width:0"><div class="small" style="color:#b9d3c9;font-weight:800">Listening today</div><div style="font-size:18px;font-weight:800">${left ? `${left} minute${left === 1 ? '' : 's'} to go` : 'Goal reached! 🎉'}</div><div class="small" style="color:#cde3da;margin-top:4px">🔥 ${st}-day listening streak</div>
+  ${S.lastVid ? `<a class="btn gold" href="#video-${encodeURIComponent(S.lastVid)}" style="height:38px;margin-top:8px">▶ Continue listening</a>` : `<p class="small" style="color:#cde3da;margin-top:6px">The timer counts while a video plays.</p>`}</div></div></div>
+  <div class="chips" role="group" aria-label="Level">${['All', 'A2', 'B1', 'B2', 'C1', 'IELTS', 'My videos'].map(l => `<button data-lf="${l}" aria-pressed="${l === LF}">${l}</button>`).join('')}</div>
+  ${LF !== 'My videos' ? `<h3>Channels</h3><div class="grid2" style="gap:10px">${chs.map(x => x[7] ? `<a class="card row" href="#video-c.${x[0]}" style="padding:12px 14px;gap:12px;text-decoration:none;color:inherit">${ballC(x[5], x[6])}<span style="flex:1;min-width:0"><b>${x[1]}</b><br><span class="small muted">${x[2]}</span></span>${tag(x[3])}</a>`
+    : `<a class="card row" href="${x[8]}" target="_blank" rel="noopener" style="padding:12px 14px;gap:12px;text-decoration:none;color:inherit">${ballC(x[5], x[6])}<span style="flex:1;min-width:0"><b>${x[1]}</b><br><span class="small muted">${x[2]} · opens YouTube ↗</span></span>${tag(x[3])}</a>`).join('') || '<p class="muted">No channels at this level yet. Add your own below.</p>'}</div>` : ''}
+  ${mine.length ? `<h3>My videos</h3><div class="stack" style="gap:10px">${mine.map(v => `<div class="card row" style="padding:12px 14px;gap:12px"><a href="#video-${encodeURIComponent(v.k)}" class="row" style="flex:1;gap:12px;text-decoration:none;color:inherit;min-width:0">${ballC('#23a37f', v.k[0] === 'p' ? '≡' : '▶')}<span style="flex:1;min-width:0"><b>${esc(v.t)}</b><br><span class="small muted">${esc(v.l)} · ${v.k[0] === 'p' ? 'Playlist' : 'Video'}</span></span></a><button class="btn ghost" data-rmv="${esc(v.k)}" style="height:38px" aria-label="Remove">✕</button></div>`).join('')}</div>` : LF === 'My videos' ? '<p class="muted">No videos yet. Paste a YouTube link below.</p>' : ''}
+  <div class="card stack" id="addbox" style="background:linear-gradient(160deg,#fff,var(--t1))"><h3>Add your own</h3><input type="url" id="vurl" placeholder="Paste a YouTube video or playlist link" inputmode="url" autocomplete="off"><input type="text" id="vtitle" placeholder="Title (optional)"><select id="vlvl" aria-label="Level">${['A2', 'B1', 'B2', 'C1', 'IELTS'].map(l => `<option ${l === 'B1' ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="btn pri" id="vadd">Add to My videos</button>
+  <p class="small muted">Videos need internet. YouTube may show ads, and a few videos can only be watched on YouTube itself.</p></div></div>`;
+};
+function bindListen() {
+  main.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { LF = b.dataset.lf; render(); });
+  $('#toadd').onclick = () => { $('#addbox').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('#vurl').focus(), 300); };
+  main.querySelectorAll('[data-rmv]').forEach(b => b.onclick = () => { S.vids = S.vids.filter(v => v.k !== b.dataset.rmv); save(); render(); });
+  $('#vadd').onclick = () => { const k = ytParse($('#vurl').value.trim()); if (!k) return toast('Please paste a YouTube video or playlist link.'); if (!S.vids.some(v => v.k === k)) S.vids.unshift({ k, t: $('#vtitle').value.trim() || (k[0] === 'p' ? 'My playlist' : 'My video'), l: $('#vlvl').value }); save(); go('video-' + encodeURIComponent(k)); };
+}
+function ytLoad() { return new Promise(ok => { if (window.YT?.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); ok(); }; if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); } }); }
+function stopListen() { clearInterval(LT.iv); LT.iv = null; try { LT.player?.destroy(); } catch (e) { } LT.player = null; LT.key = null; LT.playing = false; save(); }
+V.video = (k) => {
+  const info = vidInfo(k), words = S.lwords.filter(w => w.v === k), note = S.vnotes[k] || {};
+  return `<div class="pad stack" style="max-width:820px;margin:0 auto"><div class="row"><a class="iconbtn" href="#listen" aria-label="Back to Listen">${ic('back', 20, 2.4)}</a><div style="flex:1;min-width:0"><b>${esc(info.t)}</b><div class="small muted">${esc(info.sub)}</div></div><span class="small" id="ltime" style="font-weight:800;color:var(--p2)"></span></div>
+  <div style="position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0f2620;box-shadow:var(--sh)"><div id="yt" style="width:100%;height:100%"></div></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" id="vback" style="height:40px">⏪ 10s</button><button class="btn ghost" id="vspeed" style="height:40px">Speed 1×</button><span class="small muted">Subtitles: tap CC in the video.</span></div>
+  <div class="card"><h3>New words from this video</h3>
+   <div class="row" style="gap:8px;margin-top:10px"><input type="text" id="nw" placeholder="Word" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0"><input type="text" id="nbn" placeholder="Bangla (optional)" style="flex:1;min-width:0"><button class="btn pri" id="nwadd" style="height:48px">Save</button></div>
+   <div class="stack" style="gap:8px;margin-top:10px">${words.map(w => `<div class="row"><b style="flex:1">${esc(w.w)}</b><span class="bn" lang="bn">${esc(w.bn || '')}</span><button class="iconbtn" data-sw="${esc(w.w)}" aria-label="Listen">${ic('sound', 18)}</button><button class="btn ghost" data-rw="${esc(w.w)}" style="height:34px;padding:0 10px" aria-label="Remove">✕</button></div>`).join('') || '<p class="small muted">Type any new word you hear and save it here. Words that are in Kotha also go to My Words.</p>'}</div></div>
+  <div class="card stack"><h3>What did you hear?</h3><p class="small muted" style="margin:0">Write 2 or 3 sentences about the video. The AI can check your English.</p><textarea id="vsum" rows="4" placeholder="The video is about…">${esc(note.t || '')}</textarea><button class="btn pri" id="vcheck">Check my sentences</button><div id="vfb">${note.fb ? sumFB(note.fb) : ''}</div></div></div>`;
+};
+function sumFB(f) { return `<div class="stack" style="gap:8px">${(f.fixes || []).map(x => `<div class="fix"><div><s>${esc(x.wrong)}</s> <ins>${esc(x.right)}</ins></div><div class="small muted">${esc(x.why)}</div></div>`).join('')}${f.good ? `<p style="margin:0"><b>Good:</b> ${esc(f.good)}</p>` : ''}${f.better ? `<details><summary style="font-weight:800;cursor:pointer">See a better version</summary><p style="margin-top:8px;line-height:1.7">${esc(f.better)}</p></details>` : ''}${f.bn ? `<p lang="bn" class="bn" style="background:var(--t1);padding:10px 12px;border-radius:14px;margin:0">${esc(f.bn)}</p>` : ''}</div>`; }
+function bindVideo(k) {
+  const tl = () => { const s = S.lt[today()] || 0, e = document.getElementById('ltime'); if (e) e.textContent = `⏱ ${Math.floor(s / 60)}:${pad(s % 60)} today`; }; tl();
+  if (LT.key !== k) {
+    stopListen(); LT.key = k; S.lastVid = k; save();
+    ytLoad().then(() => {
+      if (LT.key !== k || !document.getElementById('yt')) return;
+      const pv = { rel: 0, playsinline: 1, cc_lang_pref: 'en', hl: 'en' }, o = { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', playerVars: pv, events: { onStateChange: e => { LT.playing = e.data === 1; } } };
+      if (k.startsWith('v.')) o.videoId = k.slice(2);
+      else { pv.listType = 'playlist'; pv.list = k.startsWith('p.') ? k.slice(2) : 'UU' + CHANNELS.find(c => 'c.' + c[0] === k)[7].slice(2); }
+      LT.player = new YT.Player('yt', o);
+    });
+    LT.iv = setInterval(() => { if (!LT.playing || document.hidden) return; const d = today(), b = S.lt[d] || 0; S.lt[d] = b + 1; if (b < S.lgoal * 60 && S.lt[d] >= S.lgoal * 60) toast('Listening goal reached! 🎉'); if (S.lt[d] % 10 === 0) save(); if (S.lt[d] === 60) log('listen'); tl(); }, 1000);
+  } else if (LT.player && !document.getElementById('yt')?.tagName.match(/IFRAME/)) { stopListen(); return bindVideo(k); }
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on('vback', () => { try { LT.player.seekTo(Math.max(0, LT.player.getCurrentTime() - 10), true); } catch (e) { } });
+  on('vspeed', () => { const rs = [1, .75, .5], r = rs[(rs.indexOf(+(LT.player?.getPlaybackRate?.() || 1)) + 1) % 3]; try { LT.player.setPlaybackRate(r); } catch (e) { } $('#vspeed').textContent = 'Speed ' + r + '×'; });
+  const addW = () => { const w = $('#nw').value.trim(); if (!w) return toast('Type a word first.'); const f = findW(w.toLowerCase()) || findW(w); S.lwords.unshift({ w, bn: $('#nbn').value.trim() || (f ? f[2] : ''), v: k, d: today() }); if (f) S.saved[f[0]] = today(); save(); refreshWords(); };
+  const refreshWords = () => { const box = $('#nw').closest('.card').querySelector('.stack'); box.innerHTML = S.lwords.filter(w => w.v === k).map(w => `<div class="row"><b style="flex:1">${esc(w.w)}</b><span class="bn" lang="bn">${esc(w.bn || '')}</span><button class="iconbtn" data-sw="${esc(w.w)}" aria-label="Listen">${ic('sound', 18)}</button><button class="btn ghost" data-rw="${esc(w.w)}" style="height:34px;padding:0 10px" aria-label="Remove">✕</button></div>`).join(''); $('#nw').value = ''; $('#nbn').value = ''; bindW(); };
+  const bindW = () => { main.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => say(b.dataset.sw)); main.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => { S.lwords = S.lwords.filter(w => !(w.v === k && w.w === b.dataset.rw)); save(); refreshWords(); }); };
+  on('nwadd', addW); bindW();
+  const ta = $('#vsum'); ta.oninput = () => { S.vnotes[k] = { ...(S.vnotes[k] || {}), t: ta.value }; save(); };
+  on('vcheck', async () => {
+    const t = ta.value.trim(); if (t.split(/\s+/).length < 8) return toast('Write 2 or 3 sentences first.');
+    const o = $('#vfb'); o.innerHTML = '<p class="muted">Checking…</p>';
+    try { const fb = parseJSON(await askAI(`You are a kind English teacher for a learner from Bangladesh. They watched a video called "${vidInfo(k).t}" and wrote this summary: """${t}""". Check only their English. Reply ONLY with JSON: {"fixes":[{"wrong":"exact words","right":"corrected","why":"short reason"}],"good":"one thing they did well","better":"a natural, corrected version of their summary","bn":"one short tip in Bangla"}. Give 0 to 4 fixes.`));
+      S.vnotes[k] = { t, fb }; save(); o.innerHTML = sumFB(fb); log('write'); } catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
+  });
+}
+
 // ---------- router ----------
-const BIND = { test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
   let [r, ...rest] = h.split('-'); const arg = rest.join('-');
   if (!V[r]) r = 'today';
   if (r !== 'book') stopReadTimer();
+  if (r !== 'video' && LT.key) stopListen();
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   const my = ++seq; const html = await V[r](arg);
   if (my !== seq) return;
-  main.innerHTML = html; BIND[r]?.();
+  main.innerHTML = html; BIND[r]?.(arg);
 }
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
