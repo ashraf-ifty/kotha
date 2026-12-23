@@ -511,11 +511,13 @@ function weekWords() {
   while (list.length < 8 && rest.length) list.push(rest.splice(i++ % rest.length, 1)[0]);
   return list.slice(0, 8);
 }
-function newRun() {
-  const t = TESTS[weekNo() % TESTS.length];
-  return { wk: weekNo(), step: 0, words: weekWords().map(w => w[0]), wa: {}, ra: {}, la: {}, plays: 0, essay: '', p: (t.prompt + weekNo()) % PROMPTS.length, speech: '', res: null };
+function newRun(ti) {
+  if (ti == null) ti = weekNo() % TESTS.length;
+  const t = TESTS[ti];
+  return { wk: weekNo(), ti, step: 0, words: weekWords().map(w => w[0]), wa: {}, ra: {}, la: {}, plays: 0, essay: '', p: (t.prompt + weekNo()) % PROMPTS.length, speech: '', res: null };
 }
-const curTest = () => TESTS[S.run.wk % TESTS.length];
+const curTest = () => TESTS[S.run.ti ?? (S.run.wk % 4)];
+const nextTi = () => { S.tseen = S.tseen || []; if (S.run && !S.tseen.includes(S.run.ti)) S.tseen.push(S.run.ti); let c = TESTS.map((_, i) => i).filter(i => !S.tseen.includes(i)); if (!c.length) { S.tseen = [S.run?.ti]; c = TESTS.map((_, i) => i).filter(i => i !== S.run?.ti); } return c[0]; };
 const testDone = () => S.tests.some(x => x.wk === weekNo());
 const STEPS = ['Start', 'Words', 'Reading', 'Listening', 'Writing', 'Speaking', 'Result'];
 let TT = { rec: null, t0: 0, iv: null };
@@ -523,6 +525,7 @@ let TT = { rec: null, t0: 0, iv: null };
 V.test = () => {
   if (!S.run || (S.run.wk !== weekNo() && (S.run.step === 0 || S.run.step === 6))) { S.run = newRun(); save(); }
   const R = S.run, t = curTest(), st = R.step;
+  if (st === 6 && R.preview) return `<div class="pad stack" style="max-width:820px;margin:0 auto"><h1>Weekly test</h1><div class="card"><h3>End of the preview</h3><p class="muted" style="margin-top:6px">You have seen every part. Nothing was scored or saved.</p></div><div class="row"><button class="btn pri" id="tstart" style="flex:1">Take this test now</button><button class="btn ghost" id="tnewq" style="flex:1">New test</button></div></div>`;
   const bar = `<div class="chips" aria-label="Test steps">${STEPS.map((s, i) => `<button disabled aria-pressed="${i === st}" style="opacity:${i <= st ? 1 : .5}">${i + 1}. ${s}</button>`).join('')}</div>`;
   const nav = (next = 'Next', back = true) => `<div class="row" style="margin-top:6px">${back && st > 1 && st < 6 ? `<button class="btn ghost" id="tback">Back</button>` : ''}<button class="btn pri" id="tnext" style="flex:1">${next}</button></div>`;
   let body = '';
@@ -534,7 +537,10 @@ V.test = () => {
      ${S.tests.length ? `<div class="card"><h3>Past weekly tests</h3><div class="stack" style="gap:8px;margin-top:8px">${S.tests.slice(-6).reverse().map(x => `<div class="row"><span class="ball g" style="width:48px">${x.o != null ? fmt(x.o) : '–'}</span><span class="small" style="flex:1"><b>${esc(x.d)}</b><br>Words ${x.wq} · L ${fmt(x.L)} · R ${fmt(x.R)}${x.W != null ? ` · W ${fmt(x.W)} · S ${fmt(x.S)}` : ''}</span></div>`).join('')}</div></div>` : ''}
      ${testDone() ? `<p class="muted">You already took this week's test. You can take it again for practice.</p>` : ''}
      ${!aiReady() ? `<p class="small" style="background:var(--warm1);padding:10px 12px;border-radius:14px">Writing and speaking are marked by AI. Add your free Gemini key in <a href="#settings">Settings</a> first, or use copy and paste.</p>` : ''}
-     <button class="btn pri" id="tnext">${Object.keys(R.wa).length ? 'Continue the test' : 'Start the test'}</button>`;
+     <div class="small muted">Test ${R.ti + 1} of ${TESTS.length}</div>
+     <button class="btn pri" id="tnext">${R.step0seen ? 'Continue the test' : 'Start the test'}</button>
+     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" id="tprev" style="flex:1">Preview</button><button class="btn ghost" id="tnewq" style="flex:1">New test</button></div>
+     <p class="small muted">Preview lets you look through every part without answering. It is not scored.</p>`;
   } else if (st === 1) {
     const all = Object.values(WORDS).flat();
     body = `<div class="card"><h3>Part 1 · This week's words</h3><p class="muted small">Read the Bangla meaning and type the English word.</p></div>
@@ -562,14 +568,14 @@ V.test = () => {
   } else {
     body = resultHTML(R);
   }
-  return `<div class="pad stack" style="max-width:820px;margin:0 auto"><div class="row between"><h1>Weekly test</h1>${st > 0 && st < 6 ? `<span class="small muted">Step ${st} of 5</span>` : ''}</div>${st > 0 ? bar : ''}${body}</div>`;
+  return `<div class="pad stack" style="max-width:820px;margin:0 auto"><div class="row between"><h1>Weekly test</h1>${st > 0 && st < 6 ? `<span class="small muted">Step ${st} of 5</span>` : ''}</div>${st > 0 && st < 6 ? `<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" id="texit" style="height:40px">Exit</button><button class="btn ghost" id="trestart" style="height:40px">Restart</button>${R.preview ? `<span class="small" style="background:var(--warm1);padding:6px 10px;border-radius:10px;font-weight:800">Preview: not scored</span>` : ''}</div>` : ''}${st > 0 ? bar : ''}${body}</div>`;
 };
 function qsHTML(qs, ans, pre) {
   return qs.map((q, i) => q.length === 2
-    ? `<div><label class="l" for="${pre}${i}">${i + 1}. ${esc(q[0])}</label><input type="text" id="${pre}${i}" data-a="${i}" value="${esc(ans[i] ?? '')}" autocomplete="off"></div>`
+    ? `<div><label class="l" for="${pre}${i}" style="font-size:15px;color:var(--ink)">${i + 1}. ${esc(q[0])}</label><input type="text" id="${pre}${i}" data-a="${i}" value="${esc(ans[i] ?? '')}" autocomplete="off"></div>`
     : `<div><p style="font-weight:700;margin:0 0 6px">${i + 1}. ${esc(q[0])}</p><div class="chips" role="group">${q[1].map((o, j) => `<button data-q="${i}" data-o="${j}" aria-pressed="${ans[i] === j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
 }
-function markQs(qs, ans) { return qs.map((q, i) => q.length === 2 ? normA(ans[i] || '') === normA(q[1]) : ans[i] === q[2]); }
+function markQs(qs, ans) { return qs.map((q, i) => q.length === 2 ? q[1].split('|').some(x => normA(ans[i] || '') === normA(x)) : ans[i] === q[2]); }
 function scoreRun(R) {
   const t = curTest(), all = Object.values(WORDS).flat();
   const wOk = R.words.map((w, i) => normA(R.wa[i] || '') === normA(w));
@@ -578,7 +584,7 @@ function scoreRun(R) {
 }
 function resultHTML(R) {
   const t = curTest(), sc = scoreRun(R), ai = R.res, o = ai ? ieltsRound((sc.L + sc.R + ai.W + ai.S) / 4) : null;
-  const ansKey = (qs, ans, ok) => qs.map((q, i) => `<div class="small" style="padding:4px 0">${ok[i] ? '✅' : '❌'} ${i + 1}. ${esc(q[0])}<br><span class="muted">Your answer: ${esc(q.length === 2 ? (ans[i] || '–') : (q[1][ans[i]] ?? '–'))} · Correct: <b>${esc(q.length === 2 ? q[1] : q[1][q[2]])}</b></span></div>`).join('');
+  const ansKey = (qs, ans, ok) => qs.map((q, i) => `<div class="small" style="padding:4px 0">${ok[i] ? '✅' : '❌'} ${i + 1}. ${esc(q[0])}<br><span class="muted">Your answer: ${esc(q.length === 2 ? (ans[i] || '–') : (q[1][ans[i]] ?? '–'))} · Correct: <b>${esc(q.length === 2 ? q[1].split('|')[0] : q[1][q[2]])}</b></span></div>`).join('');
   return `<div class="card" style="background:linear-gradient(165deg,var(--p1),var(--p3));color:#fff"><div class="row" style="gap:16px"><div class="band"><b>${o != null ? fmt(o) : '…'}</b><span class="small" style="font-weight:700">est. band</span></div>
    <div class="stack" style="flex:1;gap:8px">${[['Listening', sc.L], ['Reading', sc.R], ['Writing', ai?.W], ['Speaking', ai?.S]].map(([n, v]) => `<div class="bar"><span style="color:#e5f6ef">${n}</span><div class="tr"><i style="width:${(v || 0) / 9 * 100}%"></i></div><b>${v != null ? fmt(v) : '–'}</b></div>`).join('')}</div></div>
    <p style="margin-top:10px;color:#e5f6ef">Words: ${sc.wq} correct</p></div>
@@ -607,6 +613,8 @@ function bindTest() {
   const step = n => { stopTestRec(); speechSynthesis.cancel?.(); R.step = n; save(); render(); scrollTo(0, 0); };
   on('tback', () => step(R.step - 1));
   on('tnext', () => {
+    if (R.step === 0) R.step0seen = 1;
+    if (R.preview) return step(R.step + 1);
     if (R.step === 4 && (R.essay.match(/\b[\w'-]+\b/g) || []).length < 80) return toast('Write at least 80 words.');
     if (R.step === 5) { if (R.speech.trim().split(/\s+/).length < 20) return toast('Speak or type at least a few sentences.'); saveTestResult(R); }
     step(R.step + 1);
@@ -627,7 +635,12 @@ function bindTest() {
     TT.rec = r; TT.t0 = Date.now(); render();
     TT.iv = setInterval(() => { const s = Math.floor((Date.now() - TT.t0) / 1000), el = document.getElementById('stime'); if (el) el.textContent = `Recording… ${Math.floor(s / 60)}:${pad(s % 60)}`; if (s >= 300) { stopTestRec(); render(); } }, 1000);
   });
-  on('tnew', () => { S.run = newRun(); save(); render(); });
+  on('tnew', () => { S.run = newRun(R.ti); save(); render(); });
+  on('tnewq', () => { const ti = nextTi(); S.run = newRun(ti); save(); render(); toast('Test ' + (ti + 1) + ' is ready.'); });
+  on('tprev', () => { S.run = { ...newRun(R.ti), preview: true, step: 1 }; save(); render(); });
+  on('tstart', () => { S.run = { ...newRun(R.ti), step: 1, step0seen: 1 }; save(); render(); });
+  on('texit', () => { stopTestRec(); speechSynthesis.cancel?.(); if (R.preview) { S.run = newRun(R.ti); save(); } go('today'); });
+  on('trestart', () => { const l = modal(`<h3>Start this test again?</h3><p class="muted" style="margin:6px 0 12px">Your answers in this test will be cleared.</p><div class="row"><button class="btn red" id="rsok">Yes, restart</button><button class="btn ghost" data-close>Cancel</button></div>`); l.querySelector('#rsok').onclick = () => { stopTestRec(); closeModal(); S.run = { ...newRun(R.ti), step: 1, step0seen: 1 }; save(); render(); scrollTo(0, 0); }; });
   on('tai', async () => {
     const o = $('#taio'); o.innerHTML = '<p class="muted">Marking your writing and speaking…</p>';
     const ess = R.essay.trim(), sp = R.speech.trim(), sc = scoreRun(R);
