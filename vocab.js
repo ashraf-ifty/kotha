@@ -328,6 +328,254 @@ inevitable|adj|অনিবার্য|Change is inevitable.
 exacerbate|verb|আরও খারাপ করা|Traffic exacerbates air pollution.
 undeniable|adj|অনস্বীকার্য|The benefits of exercise are undeniable.` }
 };
+
+// More words: A1 (complete beginner), more A2, and C2 (mastery)
+const MORE = {
+'Everyday life': { A1: `
+eat|verb|খাওয়া|I eat rice every day.
+drink|verb|পান করা|I drink tea in the morning.
+sleep|verb|ঘুমানো|I sleep at eleven o'clock.
+wake up|verb|ঘুম থেকে ওঠা|I wake up at seven.
+tired|adj|ক্লান্ত|I am tired after work.
+hungry|adj|ক্ষুধার্ত|Are you hungry?
+today|adv|আজ|Today is Friday.
+tomorrow|adv|আগামীকাল|See you tomorrow.
+yesterday|adv|গতকাল|I was at home yesterday.
+morning|noun|সকাল|I study in the morning.
+night|noun|রাত|Good night!
+buy|verb|কেনা|I want to buy a new bag.
+cheap|adj|সস্তা|This shirt is cheap.
+expensive|adj|দামি|The phone is very expensive.
+open|verb|খোলা|Please open the window.
+close|verb|বন্ধ করা|Close the door, please.
+wait|verb|অপেক্ষা করা|Please wait here.
+help|verb|সাহায্য করা|Can you help me?
+clean|adj|পরিষ্কার|My room is clean.
+dirty|adj|নোংরা|My shoes are dirty.`, A2: `
+usually|adv|সাধারণত|I usually walk to work.
+sometimes|adv|মাঝে মাঝে|Sometimes I cook dinner.
+hurry|verb|তাড়াহুড়ো করা|Hurry up, we are late.
+forget|verb|ভুলে যাওয়া|Don't forget your keys.
+remember|verb|মনে রাখা|I can't remember his name.
+spend|verb|খরচ করা, কাটানো|I spend too much time online.
+noisy|adj|কোলাহলপূর্ণ|The street is very noisy.
+quiet|adj|শান্ত, নীরব|The library is quiet.`, C2: `
+quotidian|adj|দৈনন্দিন, সাধারণ|He writes about quotidian life in the city.
+sundry|adj|নানাবিধ|I bought sundry items at the market.
+perfunctory|adj|দায়সারা|She gave a perfunctory nod and left.
+vicissitudes|noun|জীবনের উত্থান-পতন|He survived the vicissitudes of city life.` },
+'Home and family': { A1: `
+mother|noun|মা|My mother is a teacher.
+father|noun|বাবা|My father works in a bank.
+brother|noun|ভাই|I have one brother.
+sister|noun|বোন|My sister is ten years old.
+friend|noun|বন্ধু|He is my best friend.
+house|noun|বাড়ি|Our house is near the river.
+room|noun|ঘর, কক্ষ|My room is small.
+kitchen|noun|রান্নাঘর|Mum is in the kitchen.
+bed|noun|বিছানা|The bed is very soft.
+door|noun|দরজা|Someone is at the door.
+live|verb|বাস করা|I live in Dhaka.
+love|verb|ভালোবাসা|I love my family.
+child|noun|শিশু|The child is playing.
+baby|noun|শিশু, বাচ্চা|The baby is sleeping.`, A2: `
+married|adj|বিবাহিত|My brother is married.
+parents|noun|মা-বাবা|My parents live in Khulna.
+grandmother|noun|দাদি/নানি|My grandmother tells good stories.
+visit|verb|বেড়াতে যাওয়া|We visit our uncle every Eid.
+share|verb|ভাগ করে নেওয়া|I share a room with my brother.
+quarrel|verb|ঝগড়া করা|The children quarrel over toys.`, C2: `
+filial|adj|সন্তানসুলভ|He showed great filial devotion to his parents.
+progeny|noun|সন্তানসন্ততি|The old man was proud of his progeny.
+consanguinity|noun|রক্তের সম্পর্ক|Consanguinity was important in old marriage customs.
+domesticity|noun|ঘরোয়া জীবন|She enjoyed the calm domesticity of village life.` },
+'Food and health': { A1: `
+rice|noun|ভাত, চাল|We eat rice and fish.
+water|noun|পানি|Drink more water.
+fish|noun|মাছ|Hilsa is a famous fish.
+egg|noun|ডিম|I have an egg for breakfast.
+fruit|noun|ফল|Mango is my favourite fruit.
+milk|noun|দুধ|Children need milk.
+sweet|adj|মিষ্টি|This cake is very sweet.
+hot|adj|গরম|The tea is hot.
+cold|adj|ঠান্ডা|I want cold water.
+sick|adj|অসুস্থ|I feel sick today.
+doctor|noun|ডাক্তার|You should see a doctor.
+hospital|noun|হাসপাতাল|He is in the hospital.`, A2: `
+breakfast|noun|সকালের নাস্তা|I have breakfast at eight.
+vegetable|noun|সবজি|Eat more vegetables.
+pain|noun|ব্যথা|I have a pain in my back.
+rest|verb|বিশ্রাম নেওয়া|You need to rest.
+fresh|adj|তাজা|The fish is fresh.
+taste|verb|স্বাদ নেওয়া|Taste this soup.
+cough|noun|কাশি|I have a bad cough.
+pharmacy|noun|ওষুধের দোকান|Buy it at the pharmacy.`, C2: `
+salubrious|adj|স্বাস্থ্যকর|The hills have a salubrious climate.
+gastronomy|noun|রন্ধনশিল্প|Dhaka has a rich tradition of gastronomy.
+abstemious|adj|পরিমিত আহারী|He is abstemious and rarely eats sweets.
+convalescence|noun|রোগ থেকে সেরে ওঠার সময়|She spent her convalescence at home.
+iatrogenic|adj|চিকিৎসাজনিত (রোগ)|Some illnesses are iatrogenic.` },
+'Work and money': { A1: `
+work|verb|কাজ করা|I work in an office.
+job|noun|চাকরি|She has a new job.
+money|noun|টাকা|I don't have much money.
+pay|verb|টাকা দেওয়া|Can I pay by card?
+office|noun|অফিস|The office opens at nine.
+teacher|noun|শিক্ষক|My teacher is kind.
+shop|noun|দোকান|The shop is closed.
+price|noun|দাম|What is the price of this?`, A2: `
+boss|noun|বস, ঊর্ধ্বতন|My boss is very strict.
+meeting|noun|সভা|We have a meeting at ten.
+cash|noun|নগদ টাকা|I only have cash.
+bill|noun|বিল|Can I have the bill, please?
+job advert|noun|চাকরির বিজ্ঞপ্তি|I saw a job advert online.
+retire|verb|অবসর নেওয়া|My father will retire next year.`, C2: `
+pecuniary|adj|আর্থিক|He had no pecuniary interest in the deal.
+sinecure|noun|কাজ কম বেতন বেশি এমন পদ|The post was a sinecure with few duties.
+impecunious|adj|অর্থহীন, গরিব|As a student, he was impecunious.
+largesse|noun|উদার দান|The company's largesse funded the school.` },
+'Travel and places': { A1: `
+bus|noun|বাস|I go to school by bus.
+train|noun|ট্রেন|The train is late.
+car|noun|গাড়ি|His car is red.
+road|noun|রাস্তা|This road is busy.
+city|noun|শহর|Dhaka is a big city.
+country|noun|দেশ|Bangladesh is my country.
+ticket|noun|টিকিট|I need a ticket to Sylhet.
+near|prep|কাছে|The bank is near my house.
+far|adj|দূরে|The airport is far from here.
+left|noun|বাম|Turn left at the corner.
+right|noun|ডান|The shop is on the right.
+map|noun|মানচিত্র|Look at the map.`, A2: `
+airport|noun|বিমানবন্দর|We arrived at the airport early.
+hotel|noun|হোটেল|The hotel has a pool.
+return ticket|noun|যাওয়া-আসার টিকিট|I bought a return ticket.
+platform|noun|প্ল্যাটফর্ম|The train leaves from platform two.
+directions|noun|পথনির্দেশ|Can you give me directions?
+miss|verb|ধরতে না পারা|I missed the bus.`, C2: `
+peripatetic|adj|ভ্রাম্যমাণ|He led a peripatetic life, moving every year.
+sojourn|noun|অল্পকালের অবস্থান|She made a brief sojourn in Paris.
+insular|adj|সংকীর্ণমনা, বিচ্ছিন্ন|Small island towns can be insular.
+labyrinthine|adj|গোলকধাঁধার মতো|Old Dhaka has labyrinthine streets.` },
+'Study and education': { A1: `
+school|noun|স্কুল|My school is big.
+book|noun|বই|I read a book every week.
+read|verb|পড়া|I read the newspaper.
+write|verb|লেখা|Write your name here.
+learn|verb|শেখা|I want to learn English.
+teach|verb|শেখানো|She teaches maths.
+question|noun|প্রশ্ন|Can I ask a question?
+answer|noun|উত্তর|What is the answer?
+easy|adj|সহজ|This test is easy.
+difficult|adj|কঠিন|English grammar is difficult.
+word|noun|শব্দ|What does this word mean?
+pen|noun|কলম|Can I use your pen?`, A2: `
+practise|verb|অনুশীলন করা|I practise speaking every day.
+mistake|noun|ভুল|Everyone makes mistakes.
+explain|verb|ব্যাখ্যা করা|Can you explain this rule?
+understand|verb|বোঝা|I don't understand the question.
+result|noun|ফলাফল|My exam result was good.
+uniform|noun|পোশাক (স্কুলের)|Students wear a uniform.
+grade|noun|গ্রেড, নম্বর|She got a good grade.`, C2: `
+didactic|adj|উপদেশমূলক|The story is too didactic for children.
+sophistry|noun|কুযুক্তি|His argument was mere sophistry.
+autodidact|noun|স্বশিক্ষিত ব্যক্তি|He was an autodidact who learned from books.
+pedantic|adj|খুঁটিনাটি নিয়ে অতিরিক্ত বিদ্বান ভাব|Don't be pedantic about small mistakes.
+erudition|noun|পাণ্ডিত্য|Her erudition impressed the examiners.` },
+'Technology': { A1: `
+phone|noun|ফোন|My phone is new.
+computer|noun|কম্পিউটার|I use a computer at work.
+internet|noun|ইন্টারনেট|The internet is slow today.
+call|verb|ফোন করা|Call me later.
+send|verb|পাঠানো|Send me a message.
+message|noun|বার্তা|I got your message.
+photo|noun|ছবি|Take a photo of me.
+game|noun|খেলা|He plays games on his phone.`, A2: `
+website|noun|ওয়েবসাইট|Visit our website.
+email|noun|ইমেইল|I will send you an email.
+search|verb|খোঁজা|Search for it online.
+battery|noun|ব্যাটারি|My battery is low.
+camera|noun|ক্যামেরা|This phone has a good camera.
+app|noun|অ্যাপ|This app helps me learn English.`, C2: `
+luddite|noun|নতুন প্রযুক্তি-বিরোধী ব্যক্তি|My grandfather is a bit of a luddite.
+algorithmic|adj|অ্যালগরিদম-ভিত্তিক|Algorithmic news feeds shape our opinions.
+panopticon|noun|সর্বদা নজরদারির ব্যবস্থা|Critics call the internet a digital panopticon.
+technocratic|adj|প্রযুক্তিবিদদের শাসনমূলক|They proposed a technocratic solution.` },
+'Environment': { A1: `
+tree|noun|গাছ|There is a big tree in our garden.
+river|noun|নদী|The Padma is a big river.
+rain|noun|বৃষ্টি|I like the rain.
+sun|noun|সূর্য|The sun is very hot today.
+sky|noun|আকাশ|The sky is blue.
+flower|noun|ফুল|This flower smells nice.
+animal|noun|প্রাণী|The tiger is a wild animal.
+sea|noun|সমুদ্র|We swam in the sea.`, A2: `
+air|noun|বাতাস|The air is fresh in the village.
+storm|noun|ঝড়|The storm broke many trees.
+dry|adj|শুকনো|The ground is very dry.
+wet|adj|ভেজা|My clothes are wet.
+forest|noun|বন|The Sundarbans is a big forest.
+season|noun|ঋতু|Bangladesh has six seasons.`, C2: `
+anthropogenic|adj|মানবসৃষ্ট|Climate change is largely anthropogenic.
+desertification|noun|মরুকরণ|Desertification threatens farmland.
+inexorable|adj|অপ্রতিরোধ্য|The sea level is in inexorable rise.
+pristine|adj|অক্ষত, বিশুদ্ধ|The island has pristine beaches.
+despoil|verb|লুণ্ঠন করে নষ্ট করা|Mining has despoiled the hills.` },
+'Society and people': { A1: `
+people|noun|মানুষ|Many people live here.
+man|noun|পুরুষ|That man is my uncle.
+woman|noun|নারী|The woman is a doctor.
+old|adj|বৃদ্ধ, পুরোনো|My grandfather is old.
+young|adj|তরুণ|She is very young.
+kind|adj|দয়ালু|He is a kind person.
+police|noun|পুলিশ|Call the police!
+name|noun|নাম|What is your name?`, A2: `
+polite|adj|ভদ্র|Please be polite to guests.
+rude|adj|অভদ্র|It is rude to shout.
+festival|noun|উৎসব|Pohela Boishakh is a big festival.
+religion|noun|ধর্ম|People of every religion live here.
+honest|adj|সৎ|He is an honest man.
+stranger|noun|অপরিচিত ব্যক্তি|Don't talk to strangers.`, C2: `
+hegemony|noun|আধিপত্য|The country's economic hegemony is fading.
+egalitarian|adj|সমতাবাদী|They want an egalitarian society.
+disenfranchised|adj|অধিকারবঞ্চিত|Many poor voters feel disenfranchised.
+ostracise|verb|সমাজচ্যুত করা|He was ostracised by his community.
+zeitgeist|noun|যুগের চেতনা|The film captured the zeitgeist of the 1990s.` },
+'Feelings and opinions': { A1: `
+happy|adj|খুশি|I am happy today.
+sad|adj|দুঃখিত|She looks sad.
+like|verb|পছন্দ করা|I like football.
+want|verb|চাওয়া|I want a cup of tea.
+think|verb|ভাবা, মনে করা|I think it is a good idea.
+good|adj|ভালো|This is a good book.
+bad|adj|খারাপ|The weather is bad today.
+scared|adj|ভীত|I am scared of dogs.`, A2: `
+surprised|adj|অবাক|I was surprised to see him.
+lonely|adj|একাকী|She feels lonely in the city.
+nervous|adj|নার্ভাস, উদ্বিগ্ন|I feel nervous before exams.
+hope|verb|আশা করা|I hope you pass the test.
+believe|verb|বিশ্বাস করা|I believe you.
+favourite|adj|প্রিয়|Blue is my favourite colour.`, C2: `
+lugubrious|adj|বিষণ্ণ|He had a lugubrious face.
+ebullient|adj|উচ্ছ্বসিত|She was in an ebullient mood.
+equivocal|adj|দ্ব্যর্থক|His answer was equivocal.
+vehement|adj|তীব্র, প্রবল|She was vehement in her opposition.
+sanguine|adj|আশাবাদী|He is sanguine about the future.` },
+'IELTS linking and academic': { A2: `
+and|conj|এবং|I like tea and coffee.
+but|conj|কিন্তু|It is small but nice.
+so|conj|তাই|It was raining, so I stayed home.
+because|conj|কারণ|I was late because of traffic.
+also|adv|এছাড়াও|She also speaks French.
+then|adv|তারপর|First eat, then study.`, C2: `
+concomitant|adj|সহগামী|Growth brought concomitant problems.
+heretofore|adv|এ যাবৎ|Heretofore, the issue was ignored.
+ostensibly|adv|বাহ্যত|The law was ostensibly about safety.
+salient|adj|প্রধান, উল্লেখযোগ্য|Summarise the salient points.
+ubiquity|noun|সর্বব্যাপিতা|The ubiquity of phones changed society.
+paradigm|noun|আদর্শ রূপ, কাঠামো|This marks a new paradigm in education.` }
+};
+for (const [t, lv] of Object.entries(MORE)) for (const [l, s] of Object.entries(lv)) VOCAB_SRC[t][l] = (VOCAB_SRC[t][l] || '') + '\n' + s;
 // VOCAB: [word, pos, bangla, example, level, topic]
 const VOCAB = [];
 for (const [topic, lv] of Object.entries(VOCAB_SRC)) for (const [level, txt] of Object.entries(lv)) for (const line of txt.trim().split('\n')) { const p = line.split('|'); if (p.length === 4) VOCAB.push([p[0].trim(), p[1], p[2], p[3], level, topic]); }

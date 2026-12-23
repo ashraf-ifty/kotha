@@ -142,7 +142,8 @@ V.today = () => {
 // Words
 const ALLW = (() => { const seen = new Set(), out = []; for (const w of [...Object.values(WORDS).flat(), ...VOCAB]) { const k = w[0].toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(w); } } return out; })();
 const findW = word => ALLW.find(w => w[0] === word);
-const LVS = ['A2', 'B1', 'B2', 'C1'];
+const LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+function setWords(n, l) { if (n === S.wday && l === S.wlevel) return; S.wday = n; S.wlevel = l; if (S.daily?.d === today()) { S.daily.list.forEach(w => { if (!S.known[w] && !S.rev[w]) delete S.intro[w]; }); S.daily = null; } save(); }
 const TOPICS = Object.keys(VOCAB_SRC);
 const addDays = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return dkey(d); };
 const GAPS = [1, 3, 7, 14, 30, 60];
@@ -192,7 +193,8 @@ V.words = () => {
    <div class="row between"><button class="btn ghost" id="prev">Previous</button><span class="muted">${knownN} of ${list.length} known</span><button class="btn ghost" id="next">Next</button></div>`;
   return `<div class="pad stack"><div><p class="muted" style="font-weight:700">${esc(label)}</p><h1>${T('Words')}</h1></div>
   <div class="chips" role="group" aria-label="Word sets">${sets.map(s => `<button data-set="${esc(s)}" aria-pressed="${s === W.set}">${s === 'Review' ? `Review (${due})` : esc(s)}</button>`).join('')}</div>
-  ${W.set === 'Today' ? `<p class="small muted" style="margin:-4px 0 0">${S.wday} new words a day at level ${S.wlevel}. Words you mark "Not yet" come back tomorrow; words you know come back later for review. Change this in <a href="#settings">Settings</a>.</p>` : ''}
+  ${W.set === 'Today' ? `<div class="row" style="gap:10px;flex-wrap:wrap"><b class="small">Your level</b><div class="chips" role="group" aria-label="Word level" style="flex:1">${LVS.map(l => `<button data-wl="${l}" aria-pressed="${l === S.wlevel}">${l}</button>`).join('')}</div></div>
+  <p class="small muted" style="margin:-4px 0 0">${S.wday} new words a day at level ${S.wlevel}. Words you mark "Not yet" come back tomorrow; words you know come back later for review. Change this in <a href="#settings">Settings</a>.</p>` : ''}
   ${card}
   ${!W.quiz && list.length ? `<button class="card row" id="quiz" style="text-align:left;width:100%"><span class="ball g">Aa</span><span style="flex:1"><b>${T('Spelling quiz')}</b><br><span class="muted">Hear the word, then type it</span></span><b style="color:var(--p2)">Start</b></button>` : ''}
   <details class="card"><summary style="font-weight:800;cursor:pointer">All words in this list (${list.length})</summary><div class="stack" style="gap:8px;margin-top:10px">${list.map((x, i) => `<button class="row" data-go="${i}" style="text-align:left"><b style="flex:1">${esc(x[0])}</b><span lang="bn" class="bn muted">${esc(x[2])}</span>${S.known[x[0]] ? `<span class="ball g" style="width:24px;height:24px;border-radius:8px">${ic('check', 14, 3)}</span>` : ''}</button>`).join('')}</div></details>
@@ -210,6 +212,7 @@ function bindWords() {
   const list = wordList(W.set);
   const w = list[W.i];
   main.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { W = { set: b.dataset.set, i: 0, show: false, quiz: false, q: null }; render(); });
+  main.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { setWords(S.wday, b.dataset.wl); W.i = 0; W.show = false; render(); toast('Level ' + b.dataset.wl + ': new words for today'); });
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { W.i = +b.dataset.go; W.show = false; W.quiz = false; render(); scrollTo(0, 0); });
   const on = (id, f) => { const e = main.querySelector('#' + id); if (e) e.onclick = f; };
   on('say', () => say(w[0]));
@@ -534,7 +537,7 @@ const GUIDE = {
 const LINK = { gemini: 'https://aistudio.google.com/app/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', claude: 'https://console.anthropic.com/' };
 let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
 function bindSettings() {
-  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; const nw = +$('#wd').value, nl = $('#wl').value; if (nw !== S.wday || nl !== S.wlevel) { S.wday = nw; S.wlevel = nl; if (S.daily?.d === today()) { S.daily.list.forEach(w => { if (!S.known[w] && !S.rev[w]) delete S.intro[w]; }); S.daily = null; } } save(); };
+  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; setWords(+$('#wd').value, $('#wl').value); save(); };
   ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl'].forEach(i => $('#' + i).onchange = sv);
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
