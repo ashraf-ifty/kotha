@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [] };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -91,6 +91,7 @@ const IC = {
   write: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+  test: '<path d="M9 3h6v3H9z"/><path d="M8 4.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'
 };
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -98,7 +99,7 @@ const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['speak',
 function chrome(r) {
   const top = { book: 'read', add: 'read' }[r] || r;
   $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
-  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
+  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
 }
 
 // ---------- views ----------
@@ -130,6 +131,7 @@ V.today = () => {
    <div class="card"><div class="row between"><h3>${T("Today's plan")}</h3><span class="small" style="color:var(--p2);font-weight:800">${done.length} of ${S.goal} done</span></div>
     <div class="stack" style="gap:8px;margin-top:10px">${plan.map(([k, n, href]) => { const ok = done.includes(k); return `<a href="#${href}" class="row" style="text-decoration:none;color:inherit;padding:6px 4px">${ok ? `<span class="ball g">${ic('check', 18, 3)}</span>` : `<span class="ball n" style="color:var(--mute)">${ic(k, 18)}</span>`}<span style="flex:1;font-weight:700">${T(n)}</span><span class="small muted">${ok ? 'Done' : 'Start'}</span></a>`; }).join('')}</div></div>
   </div>
+  <a class="card row" href="#test" style="text-decoration:none;color:inherit;gap:14px;background:linear-gradient(120deg,var(--warm1),#fff)"><span class="ball" style="width:52px;height:52px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:var(--ink)">${ic('test', 26)}</span><span style="flex:1"><b style="font-size:17px">Weekly test</b><br><span class="small muted">${testDone() ? 'Done this week. See your result.' : new Date().getDay() === S.testDay ? 'Today is test day. About 45 to 60 minutes.' : 'Next test: ' + DAYS[S.testDay] + '. Words, reading, listening, writing, speaking.'}</span></span><span class="btn ${new Date().getDay() === S.testDay && !testDone() ? 'pri' : 'ghost'}" style="height:42px">${testDone() ? 'View' : 'Start'}</span></a>
   <div class="grid2">
    <div class="card"><div class="row between"><h3>Last 4 weeks</h3><span class="small muted">${Object.keys(S.days).filter(active).length} active days</span></div><div class="cal" style="margin-top:12px">${cal.join('')}</div></div>
    <a class="card" href="#progress" style="text-decoration:none;color:inherit"><div class="row between"><h3>${T('Band scores')}</h3><span class="small" style="color:var(--coral2);font-weight:800">Target ${fmt(S.target)}</span></div>
@@ -177,14 +179,14 @@ function bindWords() {
   const on = (id, f) => { const e = main.querySelector('#' + id); if (e) e.onclick = f; };
   on('say', () => say(w[0]));
   on('reveal', () => { W.show = true; render(); });
-  on('sv', () => { S.saved[w[0]] ? delete S.saved[w[0]] : S.saved[w[0]] = 1; save(); render(); });
-  on('kn', () => { S.known[w[0]] = 1; save(); const k = Object.keys(S.known).length; if (k % 10 === 0 || !S.days[today()]?.words) log('words'); W.i = (W.i + 1) % list.length; W.show = false; render(); });
+  on('sv', () => { S.saved[w[0]] ? delete S.saved[w[0]] : S.saved[w[0]] = today(); save(); render(); });
+  on('kn', () => { S.known[w[0]] = today(); save(); const k = Object.keys(S.known).length; if (k % 10 === 0 || !S.days[today()]?.words) log('words'); W.i = (W.i + 1) % list.length; W.show = false; render(); });
   on('prev', () => { W.i = (W.i - 1 + list.length) % list.length; W.show = false; render(); });
   on('next', () => { W.i = (W.i + 1) % list.length; W.show = false; render(); });
   on('quiz', () => { W.quiz = true; W.q = null; render(); });
   on('qx', () => { W.quiz = false; render(); });
   on('qs', () => say(W.q.w[0], .85));
-  on('qc', () => { const a = main.querySelector('#qa').value.trim().toLowerCase(); W.q.r = a === W.q.w[0].toLowerCase(); if (W.q.r) { S.known[W.q.w[0]] = 1; log('words'); } else save(); render(); });
+  on('qc', () => { const a = main.querySelector('#qa').value.trim().toLowerCase(); W.q.r = a === W.q.w[0].toLowerCase(); if (W.q.r) { S.known[W.q.w[0]] = today(); log('words'); } else save(); render(); });
   on('qn', () => { W.q = null; render(); setTimeout(() => main.querySelector('#qa')?.focus(), 50); });
   const qa = main.querySelector('#qa'); if (qa) qa.onkeydown = e => { if (e.key === 'Enter') main.querySelector('#qc,#qn')?.click(); };
 }
@@ -460,7 +462,7 @@ V.settings = () => {
   <div class="card stack" style="background:linear-gradient(165deg,var(--p1),var(--p2));color:#fff">
    <div><label class="l" for="nm" style="color:#e2f4ec">Your name</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="Your name"></div>
    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="tg" style="color:#e2f4ec">Target band</label><input type="number" id="tg" min="4" max="9" step="0.5" value="${S.target}"></div><div><label class="l" for="ex" style="color:#e2f4ec">Exam date</label><input type="date" id="ex" value="${esc(S.exam)}"></div></div>
-   <div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label class="l" for="gl" style="color:#e2f4ec">Daily goal (tasks per day)</label><select id="gl">${[1, 2, 3, 4].map(n => `<option ${n === S.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="l" for="td" style="color:#e2f4ec">Weekly test day</label><select id="td">${DAYS.map((n, i) => `<option value="${i}" ${i === S.testDay ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div></div>
   <div><h3>App language</h3><div class="seg" style="margin-top:8px"><button data-lang="en" aria-pressed="${S.lang === 'en'}">English</button><button data-lang="bn" aria-pressed="${S.lang === 'bn'}" class="bn">বাংলা</button></div></div>
   <div><h3>AI teacher for feedback</h3><p class="muted">The first four are free. Your key stays only on this device.</p>
    <div class="stack" style="gap:8px;margin-top:10px">${Object.entries(PROV).map(([k, v]) => `<button class="opt" data-p="${k}" aria-pressed="${k === p}"><span class="ball" style="background:radial-gradient(circle at 30% 25%,${shade(v.c, .45)},${v.c} 50%,${shade(v.c, -.35)})">${v.l}</span><span style="flex:1"><b>${v.n}</b> ${v.free ? '<span class="small" style="background:var(--t1);color:var(--p2);padding:2px 8px;border-radius:8px;font-weight:800">Free</span>' : ''}<br><span class="small muted">${v.d}</span></span></button>`).join('')}</div></div>
@@ -481,8 +483,8 @@ const GUIDE = {
 const LINK = { gemini: 'https://aistudio.google.com/app/apikey', groq: 'https://console.groq.com/keys', openrouter: 'https://openrouter.ai/keys', openai: 'https://platform.openai.com/api-keys', claude: 'https://console.anthropic.com/' };
 let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
 function bindSettings() {
-  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; save(); };
-  ['nm', 'tg', 'ex', 'gl'].forEach(i => $('#' + i).onchange = sv);
+  const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; save(); };
+  ['nm', 'tg', 'ex', 'gl', 'td'].forEach(i => $('#' + i).onchange = sv);
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
@@ -494,8 +496,160 @@ function bindSettings() {
   const ib = document.getElementById('install'); if (ib) { ib.hidden = !deferredInstall; ib.onclick = async () => { deferredInstall?.prompt(); deferredInstall = null; ib.hidden = true; }; }
 }
 
+// ---------- weekly test ----------
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// a week runs from the day after test day up to test day
+const dnum = dt => Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 864e5);
+const weekNo = (dt = new Date()) => Math.floor((dnum(dt) + 4 - ((S.testDay + 1) % 7) + 7) / 7);
+const weekDays = () => { const w = weekNo(), out = []; for (let i = 0; i < 7; i++) { const x = new Date(); x.setDate(x.getDate() - i); if (weekNo(x) === w) out.push(dkey(x)); } return out; };
+const normA = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const bandOf = (ok, n) => ieltsRound(3 + 6 * ok / n);
+function weekWords() {
+  const days = new Set(weekDays()), all = Object.values(WORDS).flat();
+  let list = all.filter(w => days.has(S.known[w[0]]) || days.has(S.saved[w[0]]));
+  const rest = all.filter(w => !list.includes(w)); let i = weekNo() * 7;
+  while (list.length < 8 && rest.length) list.push(rest.splice(i++ % rest.length, 1)[0]);
+  return list.slice(0, 8);
+}
+function newRun() {
+  const t = TESTS[weekNo() % TESTS.length];
+  return { wk: weekNo(), step: 0, words: weekWords().map(w => w[0]), wa: {}, ra: {}, la: {}, plays: 0, essay: '', p: (t.prompt + weekNo()) % PROMPTS.length, speech: '', res: null };
+}
+const curTest = () => TESTS[S.run.wk % TESTS.length];
+const testDone = () => S.tests.some(x => x.wk === weekNo());
+const STEPS = ['Start', 'Words', 'Reading', 'Listening', 'Writing', 'Speaking', 'Result'];
+let TT = { rec: null, t0: 0, iv: null };
+
+V.test = () => {
+  if (!S.run || (S.run.wk !== weekNo() && (S.run.step === 0 || S.run.step === 6))) { S.run = newRun(); save(); }
+  const R = S.run, t = curTest(), st = R.step;
+  const bar = `<div class="chips" aria-label="Test steps">${STEPS.map((s, i) => `<button disabled aria-pressed="${i === st}" style="opacity:${i <= st ? 1 : .5}">${i + 1}. ${s}</button>`).join('')}</div>`;
+  const nav = (next = 'Next', back = true) => `<div class="row" style="margin-top:6px">${back && st > 1 && st < 6 ? `<button class="btn ghost" id="tback">Back</button>` : ''}<button class="btn pri" id="tnext" style="flex:1">${next}</button></div>`;
+  let body = '';
+  if (st === 0) {
+    const days = weekDays(), cnt = k => days.filter(d => S.days[d]?.[k]).length;
+    body = `<div class="card" style="background:linear-gradient(165deg,var(--p1),var(--p3));color:#fff"><div class="small" style="color:#cdeee0;font-weight:800">Week test · ${DAYS[S.testDay]}</div><h2 style="margin-top:6px">This week's test</h2>
+     <p style="margin-top:8px;line-height:1.6;color:#e5f6ef">About 45 to 60 minutes. It checks this week's words, then reading, listening, writing and speaking. You can stop and come back; your answers are saved.</p></div>
+     <div class="card"><h3>What you practised this week</h3><div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">${[['words', 'Words'], ['read', 'Reading'], ['speak', 'Speaking'], ['write', 'Writing']].map(([k, n]) => `<div style="text-align:center"><b style="font-size:26px;color:var(--p2)">${cnt(k)}</b><div class="small muted">${n} days</div></div>`).join('')}</div></div>
+     ${S.tests.length ? `<div class="card"><h3>Past weekly tests</h3><div class="stack" style="gap:8px;margin-top:8px">${S.tests.slice(-6).reverse().map(x => `<div class="row"><span class="ball g" style="width:48px">${x.o != null ? fmt(x.o) : '–'}</span><span class="small" style="flex:1"><b>${esc(x.d)}</b><br>Words ${x.wq} · L ${fmt(x.L)} · R ${fmt(x.R)}${x.W != null ? ` · W ${fmt(x.W)} · S ${fmt(x.S)}` : ''}</span></div>`).join('')}</div></div>` : ''}
+     ${testDone() ? `<p class="muted">You already took this week's test. You can take it again for practice.</p>` : ''}
+     ${!aiReady() ? `<p class="small" style="background:var(--warm1);padding:10px 12px;border-radius:14px">Writing and speaking are marked by AI. Add your free Gemini key in <a href="#settings">Settings</a> first, or use copy and paste.</p>` : ''}
+     <button class="btn pri" id="tnext">${Object.keys(R.wa).length ? 'Continue the test' : 'Start the test'}</button>`;
+  } else if (st === 1) {
+    const all = Object.values(WORDS).flat();
+    body = `<div class="card"><h3>Part 1 · This week's words</h3><p class="muted small">Read the Bangla meaning and type the English word.</p></div>
+     ${R.words.map((w, i) => { const x = all.find(a => a[0] === w); return `<div class="card"><div class="small muted">${i + 1}. ${esc(x[1])}</div><p class="bn" lang="bn" style="font-size:20px;font-weight:700;margin:4px 0 8px">${esc(x[2])}</p><input type="text" data-w="${i}" value="${esc(R.wa[i] || '')}" placeholder="English word" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`; }).join('')}${nav()}`;
+  } else if (st === 2) {
+    body = `<div class="card"><div class="small muted" style="font-weight:800">Part 2 · Reading · about 15 minutes</div><h2 style="margin-top:4px">${esc(t.reading.title)}</h2>
+     <div style="line-height:1.75;margin-top:10px">${t.reading.text.split('\n\n').map(p => `<p style="margin:0 0 12px">${esc(p)}</p>`).join('')}</div></div>
+     <div class="card stack"><h3>Questions</h3><p class="small muted">For 1 to 4, choose True, False or Not given. For 5 and 6, choose the best answer.</p>${qsHTML(t.reading.qs, R.ra, 'r')}</div>${nav()}`;
+  } else if (st === 3) {
+    body = `<div class="card" style="background:linear-gradient(165deg,var(--ink2),var(--ink));color:#fff"><div class="small" style="color:#b9d3c9;font-weight:800">Part 3 · Listening</div><h2 style="margin-top:4px">${esc(t.listening.title)}</h2>
+     <p style="margin-top:6px;color:#cde3da">Read the questions first. Then press play. You can listen ${2 - R.plays > 0 ? `${2 - R.plays} more time${R.plays ? '' : 's'}` : 'no more times'}. Write numbers as digits.</p>
+     <button class="btn gold" id="play" style="margin-top:10px" ${R.plays >= 2 ? 'disabled' : ''}>${ic('sound', 20)} Play recording</button></div>
+     <div class="card stack"><h3>Questions</h3>${qsHTML(t.listening.qs, R.la, 'l')}</div>${nav()}`;
+  } else if (st === 4) {
+    const pr = PROMPTS[R.p], wc = (R.essay.match(/\b[\w'-]+\b/g) || []).length;
+    body = `<div class="card" style="background:linear-gradient(165deg,var(--ink2),var(--ink));color:#fff"><span class="small" style="color:#b9d3c9;font-weight:700">Part 4 · Writing Task 2 · 40 minutes</span><p style="font-size:18px;font-weight:700;line-height:1.45;margin-top:8px">${esc(pr[1])}</p><p class="small" style="color:#b9d3c9;margin-top:6px">Write at least 250 words.</p></div>
+     <b id="twc" style="color:${wc >= 250 ? 'var(--p2)' : 'var(--mute)'}">${wc} words</b><textarea id="tess" rows="14" placeholder="Write your essay here…">${esc(R.essay)}</textarea>${nav()}`;
+  } else if (st === 5) {
+    const cue = CUES[t.cue], p1 = PART1[Object.keys(PART1)[R.wk % Object.keys(PART1).length]];
+    body = `<div class="card"><div class="small muted" style="font-weight:800">Part 5 · Speaking · about 5 minutes</div>
+     <p style="margin-top:8px"><b>Part 1.</b> Answer these questions, one after another:</p><ol style="margin:6px 0 10px;padding-left:20px;line-height:1.7">${p1.slice(0, 3).map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+     <p><b>Part 2.</b> Then talk for 1 to 2 minutes about this:</p><div style="background:var(--warm1);padding:12px 14px;border-radius:16px;margin-top:6px"><b>${esc(cue[0])}</b><ul style="margin:6px 0 0;padding-left:20px">${cue[1].map(c => `<li>${esc(c)}</li>`).join('')}</ul></div></div>
+     <div class="card stack"><div class="row between"><b id="stime">${TT.rec ? 'Recording…' : 'Ready'}</b><button class="btn ${TT.rec ? 'dark' : 'red'}" id="srec">${TT.rec ? 'Stop' : 'Start speaking'}</button></div>
+     <p class="small muted">Kotha writes down what you say (Chrome works best). If it misses words, fix them in the box, or type your answers.</p><textarea id="stxt" rows="7" placeholder="Your spoken answers appear here…">${esc(R.speech)}</textarea></div>${nav('Finish and see my result')}`;
+  } else {
+    body = resultHTML(R);
+  }
+  return `<div class="pad stack" style="max-width:820px;margin:0 auto"><div class="row between"><h1>Weekly test</h1>${st > 0 && st < 6 ? `<span class="small muted">Step ${st} of 5</span>` : ''}</div>${st > 0 ? bar : ''}${body}</div>`;
+};
+function qsHTML(qs, ans, pre) {
+  return qs.map((q, i) => q.length === 2
+    ? `<div><label class="l" for="${pre}${i}">${i + 1}. ${esc(q[0])}</label><input type="text" id="${pre}${i}" data-a="${i}" value="${esc(ans[i] ?? '')}" autocomplete="off"></div>`
+    : `<div><p style="font-weight:700;margin:0 0 6px">${i + 1}. ${esc(q[0])}</p><div class="chips" role="group">${q[1].map((o, j) => `<button data-q="${i}" data-o="${j}" aria-pressed="${ans[i] === j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+}
+function markQs(qs, ans) { return qs.map((q, i) => q.length === 2 ? normA(ans[i] || '') === normA(q[1]) : ans[i] === q[2]); }
+function scoreRun(R) {
+  const t = curTest(), all = Object.values(WORDS).flat();
+  const wOk = R.words.map((w, i) => normA(R.wa[i] || '') === normA(w));
+  const rOk = markQs(t.reading.qs, R.ra), lOk = markQs(t.listening.qs, R.la);
+  return { wOk, rOk, lOk, wq: `${wOk.filter(Boolean).length}/${wOk.length}`, R: bandOf(rOk.filter(Boolean).length, rOk.length), L: bandOf(lOk.filter(Boolean).length, lOk.length), all };
+}
+function resultHTML(R) {
+  const t = curTest(), sc = scoreRun(R), ai = R.res, o = ai ? ieltsRound((sc.L + sc.R + ai.W + ai.S) / 4) : null;
+  const ansKey = (qs, ans, ok) => qs.map((q, i) => `<div class="small" style="padding:4px 0">${ok[i] ? '✅' : '❌'} ${i + 1}. ${esc(q[0])}<br><span class="muted">Your answer: ${esc(q.length === 2 ? (ans[i] || '–') : (q[1][ans[i]] ?? '–'))} · Correct: <b>${esc(q.length === 2 ? q[1] : q[1][q[2]])}</b></span></div>`).join('');
+  return `<div class="card" style="background:linear-gradient(165deg,var(--p1),var(--p3));color:#fff"><div class="row" style="gap:16px"><div class="band"><b>${o != null ? fmt(o) : '…'}</b><span class="small" style="font-weight:700">est. band</span></div>
+   <div class="stack" style="flex:1;gap:8px">${[['Listening', sc.L], ['Reading', sc.R], ['Writing', ai?.W], ['Speaking', ai?.S]].map(([n, v]) => `<div class="bar"><span style="color:#e5f6ef">${n}</span><div class="tr"><i style="width:${(v || 0) / 9 * 100}%"></i></div><b>${v != null ? fmt(v) : '–'}</b></div>`).join('')}</div></div>
+   <p style="margin-top:10px;color:#e5f6ef">Words: ${sc.wq} correct</p></div>
+   ${ai ? '' : `<div class="card stack"><p>Reading, listening and words are marked. Now let the AI mark your writing and speaking.</p><button class="btn pri" id="tai">Mark writing and speaking</button><div id="taio"></div></div>`}
+   ${ai?.plan?.length ? `<div class="card"><h3>What to practise next week</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.7">${ai.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${ai.bn ? `<p lang="bn" class="bn" style="background:var(--t1);padding:10px 12px;border-radius:14px;margin-top:10px">${esc(ai.bn)}</p>` : ''}</div>` : ''}
+   ${ai?.wf ? `<details class="card"><summary style="font-weight:800;cursor:pointer">Writing feedback</summary>${feedbackHTML(ai.wf)}</details>` : ''}
+   ${ai?.sf ? `<details class="card"><summary style="font-weight:800;cursor:pointer">Speaking feedback</summary>${feedbackHTML(ai.sf)}</details>` : ''}
+   <details class="card"><summary style="font-weight:800;cursor:pointer">Words: answers</summary>${R.words.map((w, i) => `<div class="small" style="padding:4px 0">${sc.wOk[i] ? '✅' : '❌'} ${esc(w)} <span class="muted">(you wrote: ${esc(R.wa[i] || '–')})</span></div>`).join('')}</details>
+   <details class="card"><summary style="font-weight:800;cursor:pointer">Reading: answers</summary>${ansKey(t.reading.qs, R.ra, sc.rOk)}</details>
+   <details class="card"><summary style="font-weight:800;cursor:pointer">Listening: answers and script</summary>${ansKey(t.listening.qs, R.la, sc.lOk)}<p class="small" style="line-height:1.7;margin-top:8px">${esc(t.listening.script)}</p></details>
+   <p class="small muted">Bands are estimates to guide your practice, not official IELTS scores.</p>
+   <div class="row"><a class="btn ghost" href="#progress" style="flex:1">See my progress</a><button class="btn dark" id="tnew" style="flex:1">Take it again</button></div>`;
+}
+function saveTestResult(R) {
+  const sc = scoreRun(R), ai = R.res, d = today();
+  const rec = { wk: R.wk, d, wq: sc.wq, L: sc.L, R: sc.R, W: ai?.W ?? null, S: ai?.S ?? null };
+  rec.o = ai ? ieltsRound((sc.L + sc.R + ai.W + ai.S) / 4) : null;
+  S.tests = S.tests.filter(x => !(x.wk === R.wk && x.d === d)); S.tests.push(rec);
+  S.scores = S.scores.filter(x => !(x.wk === R.wk && x.t === 'week'));
+  if (ai) { S.scores.push({ d, L: sc.L, R: sc.R, W: ai.W, S: ai.S, o: rec.o, t: 'week', wk: R.wk }); S.scores.sort((a, b) => a.d < b.d ? -1 : 1); }
+  log('test'); save();
+}
+function stopTestRec() { try { TT.rec?.stop(); } catch (e) { } TT.rec = null; clearInterval(TT.iv); }
+function bindTest() {
+  const R = S.run, t = curTest(), on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  const step = n => { stopTestRec(); speechSynthesis.cancel?.(); R.step = n; save(); render(); scrollTo(0, 0); };
+  on('tback', () => step(R.step - 1));
+  on('tnext', () => {
+    if (R.step === 4 && (R.essay.match(/\b[\w'-]+\b/g) || []).length < 80) return toast('Write at least 80 words.');
+    if (R.step === 5) { if (R.speech.trim().split(/\s+/).length < 20) return toast('Speak or type at least a few sentences.'); saveTestResult(R); }
+    step(R.step + 1);
+  });
+  main.querySelectorAll('[data-w]').forEach(i => i.oninput = () => { R.wa[i.dataset.w] = i.value; save(); });
+  main.querySelectorAll('[data-a]').forEach(i => i.oninput = () => { (R.step === 2 ? R.ra : R.la)[i.dataset.a] = i.value; save(); });
+  main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const a = R.step === 2 ? R.ra : R.la; a[b.dataset.q] = +b.dataset.o; save(); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('play', () => { if (R.plays >= 2) return; R.plays++; save(); say(t.listening.script, 0.92); render(); });
+  const es = document.getElementById('tess'); if (es) es.oninput = () => { R.essay = es.value; save(); const n = (es.value.match(/\b[\w'-]+\b/g) || []).length, w = $('#twc'); w.textContent = n + ' words'; w.style.color = n >= 250 ? 'var(--p2)' : 'var(--mute)'; };
+  const sx = document.getElementById('stxt'); if (sx) sx.oninput = () => { R.speech = sx.value; save(); };
+  on('srec', () => {
+    if (TT.rec) { stopTestRec(); return render(); }
+    const Rc = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rc) return toast('Voice typing is not supported here. Please type your answers.');
+    const r = new Rc(); r.lang = 'en-GB'; r.continuous = true; r.interimResults = false;
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) R.speech += (R.speech && !R.speech.endsWith(' ') ? ' ' : '') + e.results[i][0].transcript.trim() + ' '; save(); const b = document.getElementById('stxt'); if (b) b.value = R.speech; };
+    r.onend = () => { if (TT.rec === r) try { r.start(); } catch (e) { } };
+    try { r.start(); } catch (e) { return toast('Could not start the microphone.'); }
+    TT.rec = r; TT.t0 = Date.now(); render();
+    TT.iv = setInterval(() => { const s = Math.floor((Date.now() - TT.t0) / 1000), el = document.getElementById('stime'); if (el) el.textContent = `Recording… ${Math.floor(s / 60)}:${pad(s % 60)}`; if (s >= 300) { stopTestRec(); render(); } }, 1000);
+  });
+  on('tnew', () => { S.run = newRun(); save(); render(); });
+  on('tai', async () => {
+    const o = $('#taio'); o.innerHTML = '<p class="muted">Marking your writing and speaking…</p>';
+    const ess = R.essay.trim(), sp = R.speech.trim(), sc = scoreRun(R);
+    const crit = '"criteria":{"name":band,...},"fixes":[{"wrong":"exact words","right":"better words","why":"short reason"}],"tips":["2 short tips"]';
+    try {
+      const j = parseJSON(await askAI(`You are a fair IELTS examiner marking a weekly practice test for a learner from Bangladesh.
+WRITING Task 2 question: "${PROMPTS[R.p][1]}"
+Essay: """${ess}"""
+SPEAKING (Part 1 answers then a Part 2 talk on "${CUES[t.cue][0]}"; this is a speech-to-text transcript, so ignore missing punctuation):
+"""${sp}"""
+Other results this week: Reading band ${sc.R}, Listening band ${sc.L}, vocabulary quiz ${sc.wq}.
+Reply ONLY with JSON: {"writing":{"overall":6,${crit}},"speaking":{"overall":6,${crit}},"plan":["4 short, concrete things to practise next week, covering their weakest skills"],"bn":"one short encouraging tip in Bangla"}. Writing criteria: Task response, Coherence and cohesion, Vocabulary, Grammar. Speaking criteria: Fluency and coherence, Vocabulary, Grammar, Pronunciation (estimate from the transcript). Give 2 to 4 fixes each.`));
+      const W = ieltsRound(+j.writing?.overall || 0), Sp = ieltsRound(+j.speaking?.overall || 0);
+      if (!W || !Sp) throw new Error('The AI answer was missing scores. Try again.');
+      R.res = { W, S: Sp, wf: j.writing, sf: j.speaking, plan: j.plan || [], bn: j.bn || '' };
+      saveTestResult(R); log('write'); log('speak'); render();
+    } catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
+  });
+}
+
 // ---------- router ----------
-const BIND = { words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
