@@ -1,0 +1,120 @@
+// Kotha starter content. All stories are public-domain tales, retold or quoted.
+const BOOKS = [
+{id:'lion',title:'The Lion and the Mouse',author:'Aesop',level:'A1',color:'#e8902a',art:'crown',src:'https://www.gutenberg.org/ebooks/search/?query=aesop+fables',s:[
+['A big lion is sleeping under a tree.','একটি বড় সিংহ একটি গাছের নিচে ঘুমাচ্ছে।'],
+['A little mouse runs over his nose.','একটি ছোট্ট ইঁদুর তার নাকের ওপর দিয়ে দৌড়ে যায়।'],
+['The lion wakes up and catches the mouse.','সিংহটি জেগে ওঠে এবং ইঁদুরটিকে ধরে ফেলে।'],
+['"Please let me go," says the mouse. "One day I can help you."','"দয়া করে আমাকে ছেড়ে দাও," ইঁদুরটি বলে। "একদিন আমি তোমাকে সাহায্য করতে পারব।"'],
+['The lion laughs, but he lets the mouse go.','সিংহটি হাসে, কিন্তু সে ইঁদুরটিকে ছেড়ে দেয়।'],
+['One day, hunters catch the lion in a big net.','একদিন শিকারিরা সিংহটিকে একটি বড় জালে ধরে ফেলে।'],
+['The mouse hears him and comes quickly.','ইঁদুরটি তার ডাক শুনে দ্রুত চলে আসে।'],
+['She cuts the net with her small teeth.','সে তার ছোট দাঁত দিয়ে জালটি কেটে দেয়।'],
+['Now the lion is free. Little friends can be great friends.','এখন সিংহটি মুক্ত। ছোট বন্ধুরাও বড় বন্ধু হতে পারে।']]},
+{id:'hare',title:'The Tortoise and the Hare',author:'Aesop',level:'A1',color:'#2e9c6a',art:'gift',src:'https://www.gutenberg.org/ebooks/search/?query=aesop+fables',s:[
+['The hare is very fast. He likes to run.','খরগোশটি খুব দ্রুত। সে দৌড়াতে ভালোবাসে।'],
+['The tortoise is very slow.','কচ্ছপটি খুব ধীর।'],
+['"Let\'s have a race," says the tortoise.','"চলো একটা দৌড় প্রতিযোগিতা করি," কচ্ছপটি বলে।'],
+['The hare laughs. "You are so slow! But OK."','খরগোশটি হাসে। "তুমি তো খুব ধীর! কিন্তু ঠিক আছে।"'],
+['The race starts, and the hare runs far ahead.','দৌড় শুরু হয়, আর খরগোশটি অনেক এগিয়ে যায়।'],
+['He sits under a tree and falls asleep.','সে একটি গাছের নিচে বসে এবং ঘুমিয়ে পড়ে।'],
+['The tortoise walks and walks. He does not stop.','কচ্ছপটি হাঁটতেই থাকে। সে থামে না।'],
+['The hare wakes up, but it is too late. The tortoise wins!','খরগোশটি জেগে ওঠে, কিন্তু তখন অনেক দেরি হয়ে গেছে। কচ্ছপটি জিতে যায়!'],
+['Slow and steady wins the race.','ধীর কিন্তু অবিচল থাকলেই জয় আসে।']]},
+{id:'pigs',title:'The Three Little Pigs',author:'English folk tale',level:'A2',color:'#e0607e',art:'house',src:'https://www.gutenberg.org/ebooks/search/?query=english+fairy+tales+jacobs',s:[
+['Once upon a time, three little pigs left home to build their own houses.','একসময় তিনটি ছোট শূকরছানা নিজেদের ঘর বানাতে বাড়ি ছেড়ে গেল।'],
+['The first pig was lazy, so he built a house of straw.','প্রথম শূকরছানাটি অলস ছিল, তাই সে খড় দিয়ে একটি ঘর বানাল।'],
+['The second pig built a house of sticks because it was quick and easy.','দ্বিতীয়টি কাঠি দিয়ে ঘর বানাল, কারণ তা দ্রুত আর সহজ ছিল।'],
+['The third pig worked hard all day and built a strong house of bricks.','তৃতীয়টি সারাদিন কঠোর পরিশ্রম করে ইট দিয়ে একটি মজবুত ঘর বানাল।'],
+['Soon a hungry wolf came and blew the straw house down.','শিগগিরই এক ক্ষুধার্ত নেকড়ে এসে ফুঁ দিয়ে খড়ের ঘরটি উড়িয়ে দিল।'],
+['Then he blew the house of sticks down too.','তারপর সে কাঠির ঘরটিও ফুঁ দিয়ে ভেঙে ফেলল।'],
+['The two frightened pigs ran to their brother\'s brick house.','ভয় পাওয়া দুই শূকরছানা তাদের ভাইয়ের ইটের ঘরে দৌড়ে গেল।'],
+['The wolf huffed and puffed, but he could not blow the brick house down.','নেকড়েটি অনেক জোরে ফুঁ দিল, কিন্তু ইটের ঘরটি ভাঙতে পারল না।'],
+['Finally, he gave up and ran away into the forest.','অবশেষে সে হাল ছেড়ে বনের দিকে পালিয়ে গেল।'],
+['The pigs learned that hard work keeps you safe.','শূকরছানারা শিখল যে কঠোর পরিশ্রম তোমাকে নিরাপদ রাখে।']]},
+{id:'peter',title:'The Tale of Peter Rabbit',author:'Beatrix Potter',level:'A2',color:'#3f8fd8',art:'cup',src:'https://www.gutenberg.org/ebooks/search/?query=peter+rabbit',s:[
+['Peter was a little rabbit who lived with his mother and three sisters.','পিটার ছিল একটি ছোট খরগোশ, যে তার মা আর তিন বোনের সঙ্গে থাকত।'],
+['One morning, his mother said, "Don\'t go into Mr. McGregor\'s garden."','এক সকালে তার মা বলল, "মিস্টার ম্যাকগ্রেগরের বাগানে যেও না।"'],
+['His sisters went to pick blackberries, but Peter was naughty.','তার বোনেরা ব্ল্যাকবেরি তুলতে গেল, কিন্তু পিটার ছিল দুষ্টু।'],
+['He ran straight to the garden and ate lettuces, beans and radishes.','সে সোজা বাগানে দৌড়ে গেল এবং লেটুস, শিম আর মুলা খেল।'],
+['Suddenly, Mr. McGregor saw him and chased him with a rake.','হঠাৎ মিস্টার ম্যাকগ্রেগর তাকে দেখে ফেলল এবং একটি আঁচড়া নিয়ে তাড়া করল।'],
+['Peter was so scared that he lost his shoes and his blue jacket.','পিটার এত ভয় পেল যে সে তার জুতো আর নীল জ্যাকেট হারিয়ে ফেলল।'],
+['At last he found the gate and escaped under it.','অবশেষে সে গেটটি খুঁজে পেল এবং তার নিচ দিয়ে পালিয়ে গেল।'],
+['That night Peter felt ill, and his mother gave him some tea.','সে রাতে পিটার অসুস্থ বোধ করল, আর তার মা তাকে একটু চা দিল।'],
+['His good sisters had bread, milk and blackberries for supper.','তার লক্ষ্মী বোনেরা রাতের খাবারে রুটি, দুধ আর ব্ল্যাকবেরি খেল।']]},
+{id:'elves',title:'The Elves and the Shoemaker',author:'Brothers Grimm',level:'B1',color:'#2f6fd6',art:'spool',src:'https://www.gutenberg.org/ebooks/search/?query=grimm+fairy+tales',s:[
+['There was once a shoemaker who worked hard but became poorer every year.','একসময় এক মুচি ছিল, যে কঠোর পরিশ্রম করত কিন্তু প্রতি বছর আরও গরিব হয়ে যাচ্ছিল।'],
+['In the end, he had only enough leather to make one pair of shoes.','শেষে তার কাছে মাত্র এক জোড়া জুতো বানানোর মতো চামড়া রইল।'],
+['He cut the leather in the evening and went to bed, planning to finish in the morning.','সে সন্ধ্যায় চামড়াটি কেটে রাখল এবং সকালে কাজ শেষ করার পরিকল্পনা নিয়ে ঘুমাতে গেল।'],
+['When he woke up, he found a perfect pair of shoes already standing on his table.','ঘুম থেকে উঠে সে দেখল, তার টেবিলে আগে থেকেই এক জোড়া নিখুঁত জুতো রাখা।'],
+['A customer paid so much for them that the shoemaker could buy leather for two more pairs.','একজন ক্রেতা সেগুলোর জন্য এত টাকা দিল যে মুচি আরও দুই জোড়ার চামড়া কিনতে পারল।'],
+['Night after night the same thing happened, and soon he was rich again.','রাতের পর রাত একই ঘটনা ঘটল, এবং শিগগিরই সে আবার ধনী হয়ে গেল।'],
+['Curious, he and his wife hid behind a curtain one night to watch.','কৌতূহলী হয়ে সে আর তার স্ত্রী এক রাতে পর্দার আড়ালে লুকিয়ে দেখতে লাগল।'],
+['At midnight, two tiny elves came in and began to sew.','মাঝরাতে দুটি ছোট্ট এলফ ভেতরে এসে সেলাই শুরু করল।'],
+['To thank them, the wife made little shirts, trousers and coats for the elves.','তাদের ধন্যবাদ জানাতে স্ত্রী এলফদের জন্য ছোট্ট জামা, প্যান্ট আর কোট বানাল।'],
+['The elves dressed happily, danced out of the door and were never seen again.','এলফরা খুশি হয়ে কাপড় পরল, নাচতে নাচতে দরজা দিয়ে বেরিয়ে গেল, আর তাদের আর কখনো দেখা যায়নি।'],
+['But the shoemaker\'s luck stayed with him for the rest of his life.','কিন্তু মুচির সৌভাগ্য সারাজীবন তার সঙ্গেই রইল।']]},
+{id:'league',title:'The Red-Headed League',author:'Arthur Conan Doyle',level:'B2',color:'#243a4f',art:'glass',src:'https://www.gutenberg.org/ebooks/search/?query=adventures+of+sherlock+holmes',s:[
+['One autumn morning, a stout pawnbroker called Jabez Wilson arrived at 221B Baker Street with a strange story.','এক শরতের সকালে জ্যাবেজ উইলসন নামে এক মোটাসোটা বন্ধকি কারবারি একটি অদ্ভুত গল্প নিয়ে ২২১বি বেকার স্ট্রিটে হাজির হলেন।'],
+['His most noticeable feature was his blazing red hair.','তার সবচেয়ে চোখে পড়ার মতো বৈশিষ্ট্য ছিল তার জ্বলজ্বলে লাল চুল।'],
+['His young assistant had shown him a newspaper advertisement for something called the Red-Headed League.','তার তরুণ সহকারী তাকে "রেড-হেডেড লিগ" নামের একটি সংস্থার পত্রিকার বিজ্ঞাপন দেখিয়েছিল।'],
+['The League offered a generous salary to any red-haired man willing to do simple work.','লিগটি সহজ কাজ করতে রাজি যেকোনো লাল চুলের মানুষকে ভালো বেতনের প্রস্তাব দিচ্ছিল।'],
+['For eight weeks, Wilson was paid to sit in an office and copy out an encyclopedia by hand.','আট সপ্তাহ ধরে উইলসন একটি অফিসে বসে হাতে একটি বিশ্বকোষ নকল করার জন্য টাকা পেলেন।'],
+['Then, without warning, he found a note on the locked door: the League had been dissolved.','তারপর কোনো সতর্কতা ছাড়াই তিনি তালাবদ্ধ দরজায় একটি নোট পেলেন: লিগটি ভেঙে দেওয়া হয়েছে।'],
+['Holmes listened intently, then asked a surprising question about the assistant\'s knees.','হোমস মনোযোগ দিয়ে শুনলেন, তারপর সহকারীর হাঁটু নিয়ে একটি অবাক করা প্রশ্ন করলেন।'],
+['He suspected that the job had been invented simply to keep Wilson away from his shop.','তিনি সন্দেহ করলেন যে চাকরিটি শুধু উইলসনকে তার দোকান থেকে দূরে রাখার জন্যই বানানো হয়েছিল।'],
+['Beneath the shop, the assistant had been digging a tunnel towards the bank next door.','দোকানের নিচ দিয়ে সহকারীটি পাশের ব্যাংকের দিকে একটি সুড়ঙ্গ খুঁড়ছিল।'],
+['That night, Holmes, Watson and the police waited in the dark vault and caught the thieves red-handed.','সেই রাতে হোমস, ওয়াটসন আর পুলিশ অন্ধকার ভল্টে অপেক্ষা করল এবং চোরদের হাতেনাতে ধরে ফেলল।']]},
+{id:'magi',title:'The Gift of the Magi',author:'O. Henry',level:'C1',color:'#b8394a',art:'gift',src:'https://www.gutenberg.org/ebooks/search/?query=gift+of+the+magi',s:[
+['One dollar and eighty-seven cents.','এক ডলার সাতাশি সেন্ট।'],
+['That was all.','এটুকুই ছিল।'],
+['And sixty cents of it was in pennies.','আর তার মধ্যে ষাট সেন্টই ছিল এক পয়সার মুদ্রায়।'],
+['Pennies saved one and two at a time by bulldozing the grocer and the vegetable man and the butcher until one\'s cheeks burned with the silent imputation of parsimony that such close dealing implied.','মুদি, সবজিওয়ালা আর কসাইয়ের সঙ্গে দরকষাকষি করে একটা-দুটো করে জমানো পয়সা, যতক্ষণ না এমন টানাটানির হিসাবে কৃপণতার নীরব অভিযোগে গাল লজ্জায় লাল হয়ে উঠত।'],
+['Three times Della counted it.','ডেলা তিনবার গুনল।'],
+['One dollar and eighty-seven cents.','এক ডলার সাতাশি সেন্ট।'],
+['And the next day would be Christmas.','আর পরের দিনই বড়দিন।'],
+['There was clearly nothing to do but flop down on the shabby little couch and howl.','জীর্ণ ছোট সোফায় ধপ করে বসে কান্নায় ভেঙে পড়া ছাড়া স্পষ্টতই আর কিছু করার ছিল না।'],
+['So Della did it.','তাই ডেলা সেটাই করল।'],
+['Which instigates the moral reflection that life is made up of sobs, sniffles, and smiles, with sniffles predominating.','এ থেকে একটি নৈতিক ভাবনা জাগে যে জীবন গড়া কান্না, ফোঁপানি আর হাসি দিয়ে, যার মধ্যে ফোঁপানিই বেশি।']]},
+{id:'pride',title:'Pride and Prejudice',author:'Jane Austen',level:'C2',color:'#5b48c2',art:'cup',src:'https://www.gutenberg.org/ebooks/search/?query=pride+and+prejudice',s:[
+['It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.','এটি সর্বজনস্বীকৃত সত্য যে, প্রচুর সম্পদের মালিক একজন অবিবাহিত পুরুষের অবশ্যই একজন স্ত্রীর প্রয়োজন।'],
+['However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.','এমন একজন মানুষ যখন প্রথম কোনো পাড়ায় আসেন, তার অনুভূতি বা মতামত যত অজানাই থাকুক, আশপাশের পরিবারগুলোর মনে এই সত্য এতটাই গেঁথে থাকে যে তাকে তাদের কোনো না কোনো মেয়ের ন্যায্য সম্পত্তি বলে ধরে নেওয়া হয়।'],
+['"My dear Mr. Bennet," said his lady to him one day, "have you heard that Netherfield Park is let at last?"','"প্রিয় মিস্টার বেনেট," একদিন তার স্ত্রী তাকে বললেন, "শুনেছ, নেদারফিল্ড পার্ক অবশেষে ভাড়া হয়ে গেছে?"'],
+['Mr. Bennet replied that he had not.','মিস্টার বেনেট জানালেন যে তিনি শোনেননি।'],
+['"But it is," returned she; "for Mrs. Long has just been here, and she told me all about it."','"কিন্তু হয়েছে," তিনি উত্তর দিলেন; "কারণ মিসেস লং এইমাত্র এসেছিলেন, আর তিনি আমাকে সব বলেছেন।"'],
+['Mr. Bennet made no answer.','মিস্টার বেনেট কোনো উত্তর দিলেন না।'],
+['"Do you not want to know who has taken it?" cried his wife impatiently.','"তুমি কি জানতে চাও না কে এটা নিয়েছে?" অধৈর্য হয়ে তার স্ত্রী চেঁচিয়ে উঠলেন।'],
+['"You want to tell me, and I have no objection to hearing it."','"তুমি আমাকে বলতে চাও, আর শুনতে আমার কোনো আপত্তি নেই।"'],
+['This was invitation enough.','এটুকু আমন্ত্রণই যথেষ্ট ছিল।']]}
+];
+const LEVELS=[['A1','Starter','শুরু'],['A2','Elementary','প্রাথমিক'],['B1','Intermediate','মাঝারি'],['B2','Upper-intermediate','উচ্চ-মাঝারি'],['C1','Advanced','উন্নত'],['C2','Proficient','দক্ষ']];
+const WORDS={
+Speaking:[['elaborate','verb','বিস্তারিত বলা','Could you elaborate on your hobbies?'],['fluent','adj','সাবলীল','She is fluent in English and Bangla.'],['hesitate','verb','দ্বিধা করা','Don\'t hesitate to ask questions.'],['nostalgic','adj','স্মৃতিকাতর','Old songs make me feel nostalgic.'],['bustling','adj','জমজমাট, কোলাহলপূর্ণ','Dhaka is a bustling city.'],['memorable','adj','স্মরণীয়','My first trip to the sea was memorable.'],['passionate','adj','গভীর আগ্রহী','I am passionate about cricket.'],['hectic','adj','ব্যস্ত ও ঝামেলাপূর্ণ','My weekdays are quite hectic.'],['cosy','adj','আরামদায়ক','My room is small but cosy.'],['reluctant','adj','অনিচ্ছুক','I was reluctant to speak at first.']],
+Writing:[['consequently','adv','ফলস্বরূপ','Prices rose; consequently, sales fell.'],['significant','adj','উল্লেখযোগ্য','There has been a significant increase in traffic.'],['advocate','verb','পক্ষে কথা বলা','Many experts advocate free education.'],['detrimental','adj','ক্ষতিকর','Too much screen time can be detrimental to sleep.'],['alleviate','verb','লাঘব করা','New roads may alleviate congestion.'],['inevitable','adj','অনিবার্য','Change is inevitable in a growing city.'],['substantial','adj','যথেষ্ট, বড় পরিমাণ','The project needs substantial investment.'],['undermine','verb','দুর্বল করা','Cheating undermines trust.'],['prioritise','verb','অগ্রাধিকার দেওয়া','Governments should prioritise public health.'],['furthermore','adv','তাছাড়া','Furthermore, the plan saves money.']],
+Reading:[['infer','verb','অনুমান করা','We can infer that the writer disagrees.'],['scarce','adj','দুর্লভ','Clean water is scarce in some areas.'],['emerge','verb','আবির্ভূত হওয়া','New problems emerged after the flood.'],['decline','verb','হ্রাস পাওয়া','The number of readers has declined.'],['diverse','adj','বৈচিত্র্যময়','The city has a diverse population.'],['reliable','adj','নির্ভরযোগ্য','This is a reliable source.'],['abundant','adj','প্রচুর','Fish are abundant in this river.'],['phenomenon','noun','ঘটনা, প্রপঞ্চ','Migration is a global phenomenon.'],['contemporary','adj','সমসাময়িক','She studies contemporary art.'],['crucial','adj','অত্যন্ত গুরুত্বপূর্ণ','Sleep is crucial for memory.']],
+Listening:[['accommodation','noun','থাকার ব্যবস্থা','The price includes accommodation.'],['itinerary','noun','ভ্রমণসূচি','Please check your itinerary.'],['deposit','noun','জামানত','You must pay a deposit of fifty pounds.'],['enrol','verb','ভর্তি হওয়া','I want to enrol in the evening course.'],['facility','noun','সুবিধা','The gym is a popular facility.'],['receipt','noun','রসিদ','Keep your receipt.'],['schedule','noun','সময়সূচি','The bus schedule has changed.'],['appointment','noun','সাক্ষাতের সময়','I have an appointment at ten.'],['reference','noun','রেফারেন্স, সূত্র','Bring a letter of reference.'],['questionnaire','noun','প্রশ্নাবলি','Please fill in this questionnaire.']]
+};
+const PART1={Hometown:['Where is your hometown?','What do you like most about it?','Has it changed much in recent years?','Would you like to live there in the future?'],'Work or study':['Do you work or are you a student?','Why did you choose that subject or job?','What is the most interesting part of your day?','What would you like to do in the future?'],Food:['What is your favourite food?','Do you prefer eating at home or outside?','Can you cook?','Was there any food you disliked as a child?'],Weather:['What is the weather like where you live?','Which season do you like best?','Does the weather affect your mood?','How do people prepare for the rainy season?'],Technology:['How often do you use your phone?','Which apps do you use most?','Do you spend too much time online?','What technology would you like to buy next?'],Music:['What kind of music do you like?','Did you learn an instrument as a child?','Do you listen to music while you study?','Is live music popular in your country?']};
+const CUES=[
+['Describe a place you visited that you would like to visit again',['Where it is','When you went','What you did there','Why you want to go back'],['Why do people like to travel?','Is tourism always good for local places?','How will travel change in the future?']],
+['Describe a person who has influenced you',['Who the person is','How you know them','What they did','Why they influenced you'],['What qualities make a good role model?','Do celebrities influence young people too much?','Are parents still the main influence on children?']],
+['Describe a skill you learned that was difficult',['What the skill is','When you learned it','Why it was difficult','How you feel about it now'],['Which skills are most important for young people today?','Should schools teach more practical skills?','Is it better to learn alone or with a teacher?']],
+['Describe a book or film that made you think',['What it was','When you read or saw it','What it was about','Why it made you think'],['Do people read less than before?','Should films be used in education?','Why are stories important in a culture?']],
+['Describe a festival or celebration in your country',['What it is','When it happens','What people do','Why it is important to you'],['Why are traditional festivals important?','Have festivals become too commercial?','How do young people celebrate differently?']],
+['Describe a time you helped someone',['Who you helped','When it was','How you helped','How you felt afterwards'],['Do people help strangers less nowadays?','Should volunteering be compulsory for students?','Who should help poor people, the government or individuals?']],
+['Describe a piece of technology you find useful',['What it is','When you got it','How you use it','Why it is useful'],['Has technology made people less social?','Should children have smartphones?','What jobs might disappear because of technology?']],
+['Describe a goal you want to achieve',['What the goal is','When you set it','How you plan to achieve it','Why it matters to you'],['Why do some people give up on their goals?','Is it important to have long-term goals?','Do young people have different goals from their parents?']],
+['Describe a memorable meal you had',['Where you had it','Who you were with','What you ate','Why it was memorable'],['How have eating habits changed in your country?','Is fast food a problem?','Should cooking be taught at school?']],
+['Describe a time you were very busy',['When it was','Why you were busy','What you had to do','How you felt about it'],['Why do people feel busier today?','Is it good to be busy?','How can people balance work and life?']],
+['Describe a park or garden you like',['Where it is','What it looks like','What you do there','Why you like it'],['Why are green spaces important in cities?','Should governments spend more on parks?','Do children spend enough time outdoors?']],
+['Describe an old friend you got in contact with again',['Who the friend is','How you lost contact','How you got in touch again','How you felt'],['How do people make friends nowadays?','Are online friends real friends?','Why do some friendships end?']]
+];
+const PROMPTS=[
+['Discussion','Some people think university education should be free for everyone. Others believe students should pay for it. Discuss both views and give your own opinion.'],
+['Problem and solution','In many cities, traffic congestion is getting worse. What are the causes of this problem, and what solutions can you suggest?'],
+['Opinion','Children today spend too much time on screens. To what extent do you agree or disagree?'],
+['Advantages and disadvantages','More people now work from home than ever before. Do the advantages of this outweigh the disadvantages?'],
+['Opinion','Some people believe that international tourism damages local culture. To what extent do you agree or disagree?'],
+['Opinion','Governments should spend more money on public transport than on building new roads. Do you agree or disagree?'],
+['Two-part question','Many young people leave their home country to study or work abroad. Why does this happen? Is it a positive or negative development?'],
+['Discussion','Some say the best way to reduce crime is to give longer prison sentences. Others think there are better ways. Discuss both views and give your opinion.']
+];
