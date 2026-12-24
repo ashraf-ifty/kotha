@@ -52,7 +52,7 @@ const aiReady = () => S.ai.p === 'copy' || !!S.ai.keys[S.ai.p];
 async function askAI(prompt) {
   const p = S.ai.p, key = S.ai.keys[p], model = S.ai.models[p] || PROV[p].m;
   if (p === 'copy') return copyFlow(prompt);
-  if (!key) { go('settings'); throw new Error('Add a free AI key in Settings first.'); }
+  if (!key) { const k = await keyModal(p); if (k === 'copy') return copyFlow(prompt); return askAI(prompt); }
   let r, j;
   if (p === 'gemini') {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
@@ -68,6 +68,19 @@ async function askAI(prompt) {
   r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ model, temperature: 0.3, messages: [{ role: 'user', content: prompt }] }) });
   j = await r.json(); if (!r.ok) throw new Error(j.error?.message || 'AI error');
   return j.choices?.[0]?.message?.content || '';
+}
+function keyModal(p) {
+  return new Promise((ok, no) => {
+    const l = modal(`<h2>Add a free AI key first</h2><p class="muted" style="margin:6px 0 10px">The AI needs a key to answer. It is free and takes about 2 minutes. Your message is kept.</p>
+    <ol class="steps">${GUIDE[p].map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <a class="btn gold" href="${LINK[p]}" target="_blank" rel="noopener" style="margin-top:10px">Open ${esc(PROV[p].n)} in a new tab</a>
+    <label class="l" for="qk" style="margin-top:14px">Paste your ${esc(PROV[p].n)} key here</label><input type="password" id="qk" placeholder="Paste your key" autocomplete="off">
+    <div class="stack" style="margin-top:12px;gap:8px"><button class="btn pri" id="qkok">Save and continue</button><button class="btn ghost" id="qkcopy">Use copy and paste instead</button><button class="btn ghost" data-close>Cancel</button></div>`);
+    l.querySelector('#qkok').onclick = () => { const v = l.querySelector('#qk').value.trim(); if (v.length < 10) return toast('Paste the whole key first.'); S.ai.keys[p] = v; save(); closeModal(); toast('Key saved. Sending…'); ok(v); };
+    l.querySelector('#qkcopy').onclick = () => { closeModal(); ok('copy'); };
+    l.querySelector('[data-close]').addEventListener('click', () => no(new Error('Add a free AI key to get answers.')));
+    l.querySelector('.modal').addEventListener('click', e => { if (e.target.classList.contains('modal')) no(new Error('Add a free AI key to get answers.')); });
+  });
 }
 function copyFlow(prompt) {
   return new Promise((ok, no) => {
@@ -981,7 +994,7 @@ V.coach = () => {
   return `<div class="pad stack" style="max-width:760px;margin:0 auto"><div><p class="kicker">Speak · AI partner</p><h1>${esc(sc[1])}</h1><p class="muted small">Talk in English. The AI answers, then shows how to say it better.${aiReady() ? '' : ' <a href="#settings">Add a free AI key first.</a>'}</p></div>
   <div class="chips">${SCN.map(s => `<button data-sc="${s[0]}" aria-pressed="${s[0] === c.sc}">${s[1]}</button>`).join('')}</div>
   <div class="card stack" id="chatbox" style="gap:10px">${c.msgs.map(m => m.r === 'ai' ? `<div class="bub ai"><button class="iconbtn" data-say="${esc(m.t)}" aria-label="Listen" style="float:right;margin:-4px -4px 0 8px;width:34px;height:34px">${ic('sound', 16)}</button>${esc(m.t)}</div>` : `<div class="bub me">${esc(m.t)}</div>${m.fix ? `<div class="bub fixb">✎ <b>Better:</b> ${esc(m.fix)}${m.why ? `<div class="small" style="opacity:.8;margin-top:4px">${esc(m.why)}</div>` : ''}</div>` : m.ok ? '<div class="small" style="text-align:right;color:var(--p2);font-weight:700">✓ Good English</div>' : ''}`).join('')}${CH.busy ? '<div class="bub ai muted">…</div>' : ''}</div>
-  <div class="card stack" style="gap:10px"><textarea id="cmsg" rows="2" placeholder="Type, or tap the mic and speak"></textarea>
+  <div class="card stack" style="gap:10px"><textarea id="cmsg" rows="2" placeholder="Type, or tap the mic and speak">${esc(CH.draft || '')}</textarea>
    <div class="row" style="gap:8px">${'webkitSpeechRecognition' in window || 'SpeechRecognition' in window ? `<button class="btn ${CH.recog ? 'red' : 'ghost'}" id="cmic" style="flex:none">${CH.recog ? '■ Stop' : '🎙 Speak'}</button>` : ''}<button class="btn pri" id="csend" style="flex:1" ${CH.busy ? 'disabled' : ''}>Send</button></div>
    <div class="row between"><label class="small muted row" style="gap:6px"><input type="checkbox" id="cvoice" ${CH.voice ? 'checked' : ''}> Read answers aloud</label><button class="btn ghost" id="cnew" style="height:38px">New talk</button></div></div>
   <p class="small muted">Your corrections are saved in <a href="#mistakes">My mistakes</a>.</p></div>`;
@@ -997,7 +1010,7 @@ function bindCoach() {
   if (mic) mic.onclick = () => { if (CH.recog) { stopCRec(); render(); return; } const R = window.SpeechRecognition || window.webkitSpeechRecognition; try { const r = new R(); r.lang = 'en-GB'; r.interimResults = false; r.onresult = e => { const t = $('#cmsg'); if (t) t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); }; r.onend = () => { CH.recog = null; const b = document.getElementById('cmic'); if (b) { b.textContent = '🎙 Speak'; b.className = 'btn ghost'; } }; r.start(); CH.recog = r; mic.textContent = '■ Stop'; mic.className = 'btn red'; } catch (e) { toast('Speech input is not available here.'); } };
   $('#csend').onclick = async () => {
     const t = $('#cmsg').value.trim(); if (!t || CH.busy) return; stopCRec();
-    c.msgs.push({ r: 'me', t }); CH.busy = true; save(); render();
+    CH.draft = ''; c.msgs.push({ r: 'me', t }); CH.busy = true; save(); render();
     const hist = c.msgs.slice(-12).map(m => (m.r === 'ai' ? 'You: ' : 'Learner: ') + m.t).join('\n');
     try {
       const j = parseJSON(await askAI(`You are ${sc[2]}. You are helping an English learner from Bangladesh practise speaking. Keep your replies short and natural (1 to 3 sentences) and always end with a question to keep the talk going. Conversation so far:\n${hist}\n\nReply ONLY with JSON: {"reply":"your next line in the conversation","ok":true or false (is the learner's last message correct, natural English?),"better":"a corrected, natural version of the learner's last message, or empty if ok","fixes":[{"wrong":"exact wrong words","right":"corrected words","why":"very short reason"}]}`));
@@ -1005,7 +1018,7 @@ function bindCoach() {
       addMist(j.fixes, 'Chat'); c.msgs.push({ r: 'ai', t: String(j.reply || '') }); c.msgs = c.msgs.slice(-40);
       if (c.msgs.filter(m => m.r === 'me').length % 3 === 0) log('speak');
       if (CH.voice && j.reply) say(j.reply);
-    } catch (e) { c.msgs.pop(); toast(e.message); $('#cmsg') && ($('#cmsg').value = t); }
+    } catch (e) { c.msgs.pop(); toast(e.message); CH.draft = t; }
     CH.busy = false; save(); if (location.hash === '#coach') render();
   };
 }
