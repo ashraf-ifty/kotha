@@ -190,3 +190,4 @@ html[data-theme=dark] .btn.pri,html[data-theme=dark] .btn.red{color:#fff}
 @media (min-width:900px){.journey{display:grid;grid-template-columns:1fr 380px;column-gap:24px;align-items:center}.journey>*:not(svg){grid-column:1}.journey svg.map{grid-column:2;grid-row:1/span 5;max-width:380px}.journey .quest{align-self:start;margin-top:14px}}
 html[data-theme=dark] .side a{color:var(--mute)}
 html[data-theme=dark] nav a{color:var(--mute)}
+.hero .themebtn,.hero .topbtn{z-index:5;cursor:pointer}
