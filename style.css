@@ -148,7 +148,7 @@ h1{font-weight:700}
 .journey .isl{cursor:pointer}
 .journey .isl:hover{filter:brightness(1.15)}
 .journey .quest{display:flex;gap:12px;align-items:center;padding:12px;border-radius:20px;background:linear-gradient(135deg,rgba(242,184,75,.16),rgba(43,184,140,.08));border:1px solid rgba(242,184,75,.35);text-decoration:none;color:inherit}
-.kicker{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--gold)}
+.kicker{text-transform:uppercase;font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--gold)}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes glow{0%,100%{opacity:.35}50%{opacity:.7}}
 @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
@@ -191,3 +191,14 @@ html[data-theme=dark] .btn.pri,html[data-theme=dark] .btn.red{color:#fff}
 html[data-theme=dark] .side a{color:var(--mute)}
 html[data-theme=dark] nav a{color:var(--mute)}
 .hero .themebtn,.hero .topbtn{z-index:5;cursor:pointer}
+/* AI partner, mistakes, daily plan */
+#chatbox{max-height:56vh;overflow:auto}
+.bub{border-radius:18px;padding:11px 14px;line-height:1.5;max-width:86%}
+.bub.ai{background:var(--t1);border:1px solid var(--line,rgba(0,0,0,.06))}
+.bub.me{background:linear-gradient(180deg,#1f9a74,#13795b);color:#fff;margin-left:auto}
+.bub.fixb{background:rgba(242,184,75,.12);border:1px dashed rgba(242,184,75,.6);margin-left:auto;font-size:14px}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--t2);color:var(--p2);font-size:12px;font-weight:800}
+.planrow{text-decoration:none;color:inherit;padding:6px 4px;border-radius:12px}
+.planrow.done b{text-decoration:line-through;opacity:.6}
+html[data-theme=dark] .ball.n{background:rgba(242,184,75,.14);color:#f7cd76}
+html[data-theme=dark] .bub.ai{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}

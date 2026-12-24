@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark' };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark', mist: [], chat: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -93,14 +93,15 @@ const IC = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
   test: '<path d="M9 3h6v3H9z"/><path d="M8 4.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
   listen: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  coach: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', mistakes: '<path d="M4 4h16v16H4z"/><path d="M8 9l8 6M16 9l-8 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'
 };
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['listen', 'Listen'], ['speak', 'Speak'], ['write', 'Write']];
 function chrome(r) {
-  const top = { book: 'read', add: 'read', video: 'listen' }[r] || r;
+  const top = { book: 'read', add: 'read', video: 'listen', coach: 'speak' }[r] || r;
   $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
-  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
+  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['coach', 'AI partner'], ['mistakes', 'My mistakes'], ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
 }
 
 // ---------- views ----------
@@ -125,13 +126,11 @@ V.today = () => {
    <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f2b84b" stroke-width="5" stroke-linecap="round" stroke-dasharray="${pct * circ} 88" transform="rotate(-90 18 18)"/></svg><div><b>${Math.min(done.length, S.goal)}/${S.goal}</b><span>${T('daily goal')}</span></div></div>
    <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40">${box(6, 16, 14, 14, 14, '#f7cd76')}</svg><div><b>${days}</b><span>${T('days to exam')}</span></div></div>
   </div></section>
-  <div class="pad stack">${journeyCard(done)}<div class="grid2">
+  <div class="pad stack">${planCard()}${journeyCard(done)}<div class="grid2">
    <div class="card row" style="gap:14px">
     <div style="width:84px;height:104px;flex:none;border-radius:20px;background:linear-gradient(160deg,var(--warm1),var(--warm2));display:grid;place-items:center"><svg aria-hidden="true" width="70" height="96" viewBox="0 0 70 96"><g class="fl3">${mic(35, 46, 1.15)}</g></svg></div>
     <div style="flex:1"><div class="small" style="font-weight:800;color:#8a5a00">Today's topic · Part 2</div><h3 style="margin-top:4px;line-height:1.3">${esc(cue[0])}</h3>
     <a class="btn dark" href="#speak" style="height:42px;margin-top:10px;width:100%">${T('Record 1-minute video')}</a></div></div>
-   <div class="card"><div class="row between"><h3>${T("Today's plan")}</h3><span class="small" style="color:var(--p2);font-weight:800">${done.length} of ${S.goal} done</span></div>
-    <div class="stack" style="gap:8px;margin-top:10px">${plan.map(([k, n, href]) => { const ok = done.includes(k); return `<a href="#${href}" class="row" style="text-decoration:none;color:inherit;padding:6px 4px">${ok ? `<span class="ball g">${ic('check', 18, 3)}</span>` : `<span class="ball n" style="color:var(--mute)">${ic(k, 18)}</span>`}<span style="flex:1;font-weight:700">${T(n)}</span><span class="small muted">${ok ? 'Done' : 'Start'}</span></a>`; }).join('')}</div></div>
   </div>
   <a class="card row" href="#test" style="text-decoration:none;color:inherit;gap:14px;background:linear-gradient(120deg,var(--warm1),var(--card))"><span class="ball" style="width:52px;height:52px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:#10201a">${ic('test', 26)}</span><span style="flex:1"><b style="font-size:17px">Weekly test</b><br><span class="small muted">${testDone() ? 'Done this week. See your result.' : new Date().getDay() === S.testDay ? 'Today is test day. About 45 to 60 minutes.' : 'Next test: ' + DAYS[S.testDay] + '. Words, reading, listening, writing, speaking.'}</span></span><span class="btn ${new Date().getDay() === S.testDay && !testDone() ? 'pri' : 'ghost'}" style="height:42px">${testDone() ? 'View' : 'Start'}</span></a>
   <div class="grid2">
@@ -174,7 +173,8 @@ function markWord(w, ok) {
   S.rev[w] = r; save();
 }
 let W = { set: 'Today', i: 0, show: false, quiz: false, q: null };
-V.words = () => {
+V.words = (arg) => {
+  if (arg === 'phrases') { W.set = 'Phrases'; history.replaceState(null, '', '#words'); }
   const due = dueWords().length;
   const sets = ['Today', 'Phrases', ...(due ? ['Review'] : []), 'My Words', ...Object.keys(WORDS), ...TOPICS];
   if (!sets.includes(W.set)) W.set = 'Today';
@@ -253,7 +253,7 @@ function bindPhrases() {
   main.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { stopPRec(); PH.i = +b.dataset.pi; PH.heard = null; render(); scrollTo(0, 0); });
   on('psay', () => say(p[0], .9));
   on('pprev', () => move(-1)); on('pnext', () => move(1));
-  on('pknow', () => { S.pknown[p[0]] = today(); log('speak'); save(); move(1); });
+  on('pknow', () => { S.pknown[p[0]] = today(); log('phrase'); save(); move(1); });
   on('pspeak', () => {
     if (PH.rec) { stopPRec(); return render(); }
     const Rc = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rc) return toast('Speech checking needs Chrome. You can still listen and repeat.');
@@ -447,6 +447,7 @@ V.speak = async () => {
   const recs = (await dbAll('media').catch(() => [])).sort((a, b) => b.t - a.t);
   const rec = !!SP.rec;
   return `<div class="pad stack" style="max-width:760px;margin:0 auto"><h1>${T('Speak')}</h1>
+  <a class="card row" href="#coach" style="text-decoration:none;color:inherit;gap:14px"><span class="ball" style="width:50px;height:50px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:#10201a">${ic('coach', 24)}</span><span style="flex:1"><b style="font-size:17px">Talk with the AI partner</b><br><span class="small muted">Job interview, IELTS examiner, shop, doctor and more</span></span><span class="btn pri" style="height:40px">Start</span></a>
   <div class="seg" role="group" aria-label="Part">${[1, 2, 3].map(p => `<button data-part="${p}" aria-pressed="${SP.part === p}">Part ${p}${p === 2 ? ' · Today' : ''}</button>`).join('')}</div>
   ${body}
   <div class="cam" id="cam">${SP.url && !rec ? (SP.mode === 'video' ? `<video src="${SP.url}" controls playsinline></video>` : `<div class="ring"><audio src="${SP.url}" controls style="pointer-events:auto"></audio></div>`) : `<video id="live" muted playsinline autoplay></video>`}
@@ -501,7 +502,7 @@ function bindSpeak() {
     const txt = (document.getElementById('txt').value || '').trim(); if (txt.split(/\s+/).length < 15) return toast('Say or type at least 15 words first.');
     const cue = CUES[dayNo() % CUES.length], q = SP.part === 2 ? cue[0] : SP.part === 1 ? PART1[SP.p1].join(' / ') : cue[2].join(' / ');
     const o = document.getElementById('sfbo'); o.innerHTML = '<p class="muted">Checking your answer…</p>';
-    try { SP.fb = parseJSON(await askAI(`You are an IELTS speaking examiner. The learner is from Bangladesh. Question: "${q}". Their spoken answer (transcribed, ignore punctuation): """${txt}""". Estimate IELTS speaking bands from the words only (you cannot hear pronunciation). Reply ONLY with JSON: {"overall":6.5,"criteria":{"Fluency and coherence":6.5,"Vocabulary":6,"Grammar":6.5},"fixes":[{"wrong":"...","right":"...","why":"short reason"}],"tips":["...","..."],"better":"a natural band-8 version of their answer, under 120 words","bn":"one short tip in Bangla"}. Give 2 to 4 fixes.`)); o.innerHTML = feedbackHTML(SP.fb, 'speak'); log('speak'); }
+    try { SP.fb = parseJSON(await askAI(`You are an IELTS speaking examiner. The learner is from Bangladesh. Question: "${q}". Their spoken answer (transcribed, ignore punctuation): """${txt}""". Estimate IELTS speaking bands from the words only (you cannot hear pronunciation). Reply ONLY with JSON: {"overall":6.5,"criteria":{"Fluency and coherence":6.5,"Vocabulary":6,"Grammar":6.5},"fixes":[{"wrong":"...","right":"...","why":"short reason"}],"tips":["...","..."],"better":"a natural band-8 version of their answer, under 120 words","bn":"one short tip in Bangla"}. Give 2 to 4 fixes.`)); o.innerHTML = feedbackHTML(SP.fb, 'speak'); addMist(SP.fb.fixes, 'Speak'); log('speak'); }
     catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
   });
 }
@@ -537,7 +538,7 @@ function bindWrite() {
     const o = $('#wfbo'); o.innerHTML = '<p class="muted">Checking your essay…</p>';
     try {
       WR.fb = parseJSON(await askAI(`You are a strict but kind IELTS Writing Task 2 examiner. The learner is from Bangladesh. Task: "${PROMPTS[WR.p][1]}". Essay (${n} words): """${txt}""". Reply ONLY with JSON: {"overall":6.5,"criteria":{"Task response":6,"Coherence and cohesion":6.5,"Vocabulary":6.5,"Grammar":6},"fixes":[{"wrong":"exact words from the essay","right":"corrected words","why":"short reason"}],"tips":["3 short tips to reach the next band"],"better":"a band-8 rewrite of their introduction paragraph","bn":"one short tip in Bangla"}. Give 3 to 6 fixes.`));
-      o.innerHTML = feedbackHTML(WR.fb, 'write'); S.essays.unshift({ d: today(), p: PROMPTS[WR.p][1], w: n, b: +WR.fb.overall || 0 }); S.essays = S.essays.slice(0, 30); log('write');
+      o.innerHTML = feedbackHTML(WR.fb, 'write'); addMist(WR.fb.fixes, 'Write'); S.essays.unshift({ d: today(), p: PROMPTS[WR.p][1], w: n, b: +WR.fb.overall || 0 }); S.essays = S.essays.slice(0, 30); log('write');
     } catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
   };
 }
@@ -915,7 +916,7 @@ function bindVideo(k) {
     const t = ta.value.trim(); if (t.split(/\s+/).length < 8) return toast('Write 2 or 3 sentences first.');
     const o = $('#vfb'); o.innerHTML = '<p class="muted">Checking…</p>';
     try { const fb = parseJSON(await askAI(`You are a kind English teacher for a learner from Bangladesh. They watched a video called "${vidInfo(k).t}" and wrote this summary: """${t}""". Check only their English. Reply ONLY with JSON: {"fixes":[{"wrong":"exact words","right":"corrected","why":"short reason"}],"good":"one thing they did well","better":"a natural, corrected version of their summary","bn":"one short tip in Bangla"}. Give 0 to 4 fixes.`));
-      S.vnotes[k] = { t, fb }; save(); o.innerHTML = sumFB(fb); log('write'); } catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
+      S.vnotes[k] = { t, fb }; addMist(fb.fixes, 'Listen'); save(); o.innerHTML = sumFB(fb); log('write'); } catch (e) { o.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p>`; }
   });
 }
 
@@ -951,8 +952,108 @@ function bindToday() {
   main.querySelectorAll('[data-isl]').forEach(g => { const f = () => { LV = g.dataset.isl; go('read'); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter') f(); }; });
 }
 
+// ---------- AI conversation partner ----------
+const SCN = [
+  ['interview', 'Job interview', 'a friendly interviewer at a company in Dhaka hiring for an office job', 'Good morning, and thanks for coming in. Could you tell me a little about yourself?'],
+  ['p1', 'IELTS Part 1', 'an IELTS speaking examiner asking short Part 1 questions about home, work, study and hobbies, one question at a time', "Good afternoon. My name is Sarah. Can you tell me your full name, please? And what do you do: do you work or are you a student?"],
+  ['p3', 'IELTS Part 3', 'an IELTS speaking examiner asking deeper Part 3 discussion questions about society, technology and education, one at a time', "Let's talk about technology. Do you think young people today spend too much time on their phones?"],
+  ['shop', 'At the shop', 'a shop assistant in a clothes shop', 'Hi there! Are you looking for anything in particular today?'],
+  ['doctor', 'At the doctor', 'a kind doctor at a clinic', "Hello, please have a seat. What seems to be the problem today?"],
+  ['airport', 'At the airport', 'a check-in agent at an international airport', 'Good evening. Where are you flying to today? May I see your passport, please?'],
+  ['friend', 'Chat with a friend', 'a friendly English-speaking friend chatting about weekend plans, films and food', "Hey! It's been ages. What have you been up to lately?"],
+  ['uni', 'University interview', 'an admissions officer at a university in the UK', 'Welcome. Why would you like to study at our university?']
+];
+let CH = { busy: false, recog: null, voice: true };
+const chatNow = () => { if (!S.chat || !SCN.find(s => s[0] === S.chat.sc)) S.chat = { sc: 'interview', msgs: [{ r: 'ai', t: SCN[0][3] }] }; return S.chat; };
+function addMist(fixes, src) {
+  (fixes || []).forEach(x => { if (!x || !x.wrong || !x.right || normA(x.wrong) === normA(x.right)) return; if (S.mist.some(m => normA(m.r) === normA(x.right))) return; S.mist.unshift({ id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6), w: String(x.wrong), r: String(x.right), why: String(x.why || ''), src, d: today(), n: 0, due: today() }); });
+  S.mist = S.mist.slice(0, 300); save();
+}
+V.coach = () => {
+  const c = chatNow(), sc = SCN.find(s => s[0] === c.sc);
+  return `<div class="pad stack" style="max-width:760px;margin:0 auto"><div><p class="kicker">Speak · AI partner</p><h1>${esc(sc[1])}</h1><p class="muted small">Talk in English. The AI answers, then shows how to say it better.${aiReady() ? '' : ' <a href="#settings">Add a free AI key first.</a>'}</p></div>
+  <div class="chips">${SCN.map(s => `<button data-sc="${s[0]}" aria-pressed="${s[0] === c.sc}">${s[1]}</button>`).join('')}</div>
+  <div class="card stack" id="chatbox" style="gap:10px">${c.msgs.map(m => m.r === 'ai' ? `<div class="bub ai"><button class="iconbtn" data-say="${esc(m.t)}" aria-label="Listen" style="float:right;margin:-4px -4px 0 8px;width:34px;height:34px">${ic('sound', 16)}</button>${esc(m.t)}</div>` : `<div class="bub me">${esc(m.t)}</div>${m.fix ? `<div class="bub fixb">✎ <b>Better:</b> ${esc(m.fix)}${m.why ? `<div class="small" style="opacity:.8;margin-top:4px">${esc(m.why)}</div>` : ''}</div>` : m.ok ? '<div class="small" style="text-align:right;color:var(--p2);font-weight:700">✓ Good English</div>' : ''}`).join('')}${CH.busy ? '<div class="bub ai muted">…</div>' : ''}</div>
+  <div class="card stack" style="gap:10px"><textarea id="cmsg" rows="2" placeholder="Type, or tap the mic and speak"></textarea>
+   <div class="row" style="gap:8px">${'webkitSpeechRecognition' in window || 'SpeechRecognition' in window ? `<button class="btn ${CH.recog ? 'red' : 'ghost'}" id="cmic" style="flex:none">${CH.recog ? '■ Stop' : '🎙 Speak'}</button>` : ''}<button class="btn pri" id="csend" style="flex:1" ${CH.busy ? 'disabled' : ''}>Send</button></div>
+   <div class="row between"><label class="small muted row" style="gap:6px"><input type="checkbox" id="cvoice" ${CH.voice ? 'checked' : ''}> Read answers aloud</label><button class="btn ghost" id="cnew" style="height:38px">New talk</button></div></div>
+  <p class="small muted">Your corrections are saved in <a href="#mistakes">My mistakes</a>.</p></div>`;
+};
+function stopCRec() { try { CH.recog?.stop(); } catch (e) { } CH.recog = null; }
+function bindCoach() {
+  const c = chatNow(), sc = SCN.find(s => s[0] === c.sc), box = $('#chatbox'); box.scrollTop = box.scrollHeight;
+  main.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  main.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { const s = SCN.find(x => x[0] === b.dataset.sc); S.chat = { sc: s[0], msgs: [{ r: 'ai', t: s[3] }] }; save(); render(); });
+  $('#cnew').onclick = () => { S.chat = { sc: sc[0], msgs: [{ r: 'ai', t: sc[3] }] }; save(); render(); };
+  $('#cvoice').onchange = e => CH.voice = e.target.checked;
+  const mic = document.getElementById('cmic');
+  if (mic) mic.onclick = () => { if (CH.recog) { stopCRec(); render(); return; } const R = window.SpeechRecognition || window.webkitSpeechRecognition; try { const r = new R(); r.lang = 'en-GB'; r.interimResults = false; r.onresult = e => { const t = $('#cmsg'); if (t) t.value = (t.value + ' ' + e.results[0][0].transcript).trim(); }; r.onend = () => { CH.recog = null; const b = document.getElementById('cmic'); if (b) { b.textContent = '🎙 Speak'; b.className = 'btn ghost'; } }; r.start(); CH.recog = r; mic.textContent = '■ Stop'; mic.className = 'btn red'; } catch (e) { toast('Speech input is not available here.'); } };
+  $('#csend').onclick = async () => {
+    const t = $('#cmsg').value.trim(); if (!t || CH.busy) return; stopCRec();
+    c.msgs.push({ r: 'me', t }); CH.busy = true; save(); render();
+    const hist = c.msgs.slice(-12).map(m => (m.r === 'ai' ? 'You: ' : 'Learner: ') + m.t).join('\n');
+    try {
+      const j = parseJSON(await askAI(`You are ${sc[2]}. You are helping an English learner from Bangladesh practise speaking. Keep your replies short and natural (1 to 3 sentences) and always end with a question to keep the talk going. Conversation so far:\n${hist}\n\nReply ONLY with JSON: {"reply":"your next line in the conversation","ok":true or false (is the learner's last message correct, natural English?),"better":"a corrected, natural version of the learner's last message, or empty if ok","fixes":[{"wrong":"exact wrong words","right":"corrected words","why":"very short reason"}]}`));
+      const me = c.msgs[c.msgs.length - 1]; if (j.ok || !j.better) me.ok = true; else { me.fix = j.better; me.why = (j.fixes || []).map(x => x.why).filter(Boolean).join(' · '); }
+      addMist(j.fixes, 'Chat'); c.msgs.push({ r: 'ai', t: String(j.reply || '') }); c.msgs = c.msgs.slice(-40);
+      if (c.msgs.filter(m => m.r === 'me').length % 3 === 0) log('speak');
+      if (CH.voice && j.reply) say(j.reply);
+    } catch (e) { c.msgs.pop(); toast(e.message); $('#cmsg') && ($('#cmsg').value = t); }
+    CH.busy = false; save(); if (location.hash === '#coach') render();
+  };
+}
+
+// ---------- My mistakes ----------
+let MS = { f: 'All', run: null };
+const MGAP = [1, 3, 7];
+const dueMist = () => S.mist.filter(m => m.n < 3 && m.due <= today());
+V.mistakes = () => {
+  if (MS.run) return mistPractice();
+  const srcs = ['All', ...new Set(S.mist.map(m => m.src))], list = S.mist.filter(m => MS.f === 'All' || m.src === MS.f), fixed = S.mist.filter(m => m.n >= 3).length, due = dueMist();
+  return `<div class="pad stack" style="max-width:760px;margin:0 auto"><div><p class="kicker">Review</p><h1>My mistakes</h1><p class="muted small">${S.mist.length} saved · ${fixed} fixed. Mistakes from writing, speaking, the AI partner and tests come here. Get one right 3 times and it is fixed.</p></div>
+  <button class="btn pri" id="mgo" ${due.length ? '' : 'disabled'}>${due.length ? `Practise ${Math.min(5, due.length)} mistakes · about ${Math.max(1, Math.min(5, due.length))} min` : S.mist.length ? 'Nothing due today. Well done!' : 'No mistakes yet'}</button>
+  ${S.mist.length ? `<div class="chips">${srcs.map(s => `<button data-mf="${esc(s)}" aria-pressed="${s === MS.f}">${esc(s)}</button>`).join('')}</div>` : `<div class="card"><p class="muted">Get AI feedback on your <a href="#write">writing</a> or <a href="#speak">speaking</a>, or talk with the <a href="#coach">AI partner</a>. Your corrections will be saved here.</p></div>`}
+  ${list.slice(0, 60).map(m => `<div class="fix"><div class="row between"><span class="tag">${esc(m.src)}</span><span class="small muted">${m.n >= 3 ? '✓ fixed' : m.n + ' of 3'}</span></div><div style="margin-top:6px"><s>${esc(m.w)}</s> <ins>${esc(m.r)}</ins></div>${m.why ? `<div class="small muted">${esc(m.why)}</div>` : ''}<button class="small muted" data-mdel="${m.id}" style="background:none;border:0;padding:4px 0 0;cursor:pointer;text-decoration:underline">Remove</button></div>`).join('')}</div>`;
+};
+function mistPractice() {
+  const R = MS.run, m = R.items[R.i];
+  if (!m) return `<div class="pad stack" style="max-width:640px;margin:0 auto;text-align:center"><p class="kicker">Done</p><h1>${R.ok} of ${R.items.length} right</h1><p class="muted">Right answers come back later so they stick. Wrong ones come back tomorrow.</p><button class="btn pri" id="mend">Back to My mistakes</button></div>`;
+  return `<div class="pad stack" style="max-width:640px;margin:0 auto"><p class="kicker">Practise · ${R.i + 1} of ${R.items.length}</p><h1>Fix this</h1>
+  <div class="card"><p class="small muted">This had a mistake (${esc(m.src)}):</p><p style="font-size:19px;margin-top:6px;line-height:1.5">${esc(m.w)}</p></div>
+  <label class="l" for="mans">Write the correct version</label><textarea id="mans" rows="2" ${R.shown ? 'disabled' : ''}>${esc(R.a || '')}</textarea>
+  ${R.shown ? `<div class="fix"><div style="font-weight:800;color:${R.right ? 'var(--p2)' : 'var(--coral2)'}">${R.right ? '✓ Correct!' : 'Not quite. The answer:'}</div><div style="margin-top:4px"><ins>${esc(m.r)}</ins></div>${m.why ? `<div class="small muted">${esc(m.why)}</div>` : ''}</div><button class="btn pri" id="mnext">Next</button>` : `<div class="row" style="gap:8px"><button class="btn ghost" id="mshow" style="flex:1">Show answer</button><button class="btn pri" id="mcheck" style="flex:1">Check</button></div>`}
+  <button class="btn ghost" id="mend">Stop</button></div>`;
+}
+const looseEq = (a, b) => { const x = normA(a), y = normA(b); if (x === y) return true; if (!x || !y) return false; const A = a.toLowerCase().match(/[a-z0-9']+/g) || [], B = b.toLowerCase().match(/[a-z0-9']+/g) || []; return A.join(' ') === B.join(' '); };
+function bindMistakes() {
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  main.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { MS.f = b.dataset.mf; render(); });
+  main.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { S.mist = S.mist.filter(m => m.id !== b.dataset.mdel); save(); render(); });
+  on('mgo', () => { MS.run = { items: dueMist().slice(0, 5), i: 0, ok: 0 }; render(); });
+  on('mend', () => { MS.run = null; render(); });
+  const grade = right => { const R = MS.run, m = R.items[R.i]; R.a = $('#mans')?.value || ''; R.shown = true; R.right = right; if (right) { R.ok++; m.n++; m.due = addDays(today(), MGAP[Math.min(m.n, 3) - 1] || 30); } else { m.n = 0; m.due = addDays(today(), 1); } save(); render(); };
+  on('mcheck', () => { const a = $('#mans').value.trim(); if (!a) return toast('Write your answer first.'); grade(looseEq(a, MS.run.items[MS.run.i].r)); });
+  on('mshow', () => grade(false));
+  on('mnext', () => { const R = MS.run; R.i++; R.shown = false; R.a = ''; if (R.i >= R.items.length) log('mist'); render(); });
+}
+
+// ---------- One daily plan ----------
+function planSteps() {
+  const d = S.days[today()] || {};
+  const s = [['words', '🃏', 'New words', '3 min', '#words', !!d.words], ['phrase', '💬', '1 speaking phrase', '1 min', '#words-phrases', !!d.phrase], ['listen', '🎧', 'Listen to English', '5 min', '#listen', (S.lt[today()] || 0) >= 300 || !!d.listen], ['speak', '🎙', 'Speak 1 minute', '2 min', '#coach', !!d.speak]];
+  s.push(S.mist.length ? ['mist', '✍', 'Fix your mistakes', '3 min', '#mistakes', !!d.mist || !dueMist().length] : ['read', '📖', 'Read for 5 minutes', '5 min', '#read', (S.rt[today()] || 0) >= 300 || !!d.read]);
+  return s;
+}
+function planCard() {
+  const st = planSteps(), n = st.filter(x => x[5]).length, nx = st.find(x => !x[5]), c = 2 * Math.PI * 30;
+  return `<div class="card"><div class="row" style="gap:14px"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--t2)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="#f2b84b" stroke-width="8" stroke-linecap="round" stroke-dasharray="${n / st.length * c} ${c}" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${n}/${st.length}</text></svg>
+   <div style="flex:1"><p class="kicker">Today · 15 minutes</p><h3 class="serif" style="font-size:22px;margin-top:2px">Your daily plan</h3><p class="small muted">${nx ? `About ${st.filter(x => !x[5]).reduce((a, x) => a + parseInt(x[3]), 0)} minutes left` : 'All done today. Great work!'}${streak() ? ` · ${streak()}-day streak 🔥` : ''}</p></div></div>
+   <div class="stack" style="gap:6px;margin-top:12px">${st.map(x => `<a href="${x[4]}" class="row planrow${x[5] ? ' done' : ''}"><span class="ball ${x[5] ? 'g' : 'n'}" style="font-size:17px">${x[5] ? ic('check', 18, 3) : x[1]}</span><b style="flex:1">${x[2]}</b><span class="small muted">${x[3]}</span></a>`).join('')}</div>
+   ${nx ? `<a class="btn pri" href="${nx[4]}" style="margin-top:12px;width:100%;height:52px;font-size:16px">▶ ${n ? 'Continue' : 'Start'} · ${nx[2]}</a>` : ''}</div>`;
+}
+
 // ---------- router ----------
-const BIND = { today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
@@ -960,6 +1061,7 @@ async function render() {
   if (!V[r]) r = 'today';
   if (r !== 'book') stopReadTimer();
   if (r !== 'video' && LT.key) stopListen();
+  if (r !== 'coach') stopCRec();
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   const my = ++seq; const html = await V[r](arg);
