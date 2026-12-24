@@ -7,6 +7,7 @@ const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, know
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
+{ const OLD = ['gemini-2.5-flash', 'llama-3.3-70b-versatile', 'meta-llama/llama-3.3-70b-instruct:free', 'gpt-4o-mini']; for (const k in S.ai.models) if (OLD.includes(S.ai.models[k])) delete S.ai.models[k]; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save. Storage is full.'); } };
 
 // ---------- small helpers ----------
@@ -41,18 +42,37 @@ const dbDel = (s, k) => dbDo(s, 'readwrite', st => st.delete(k));
 
 // ---------- AI (free keys first) ----------
 const PROV = {
-  gemini: { n: 'Gemini', d: 'Free key from Google AI Studio', free: true, m: 'gemini-2.5-flash', c: '#3f8fd8', l: 'G' },
-  groq: { n: 'Groq', d: 'Free key, very fast', free: true, m: 'llama-3.3-70b-versatile', c: '#0f2620', l: 'Q' },
-  openrouter: { n: 'OpenRouter', d: 'Free models available', free: true, m: 'meta-llama/llama-3.3-70b-instruct:free', c: '#5b48c2', l: 'R' },
+  gemini: { n: 'Gemini', d: 'Free key from Google AI Studio', free: true, m: 'gemini-3.5-flash-lite', c: '#3f8fd8', l: 'G' },
+  groq: { n: 'Groq', d: 'Free key, very fast', free: true, m: 'openai/gpt-oss-120b', c: '#0f2620', l: 'Q' },
+  openrouter: { n: 'OpenRouter', d: 'Free models available', free: true, m: 'openrouter/free', c: '#5b48c2', l: 'R' },
   copy: { n: 'Copy and paste', d: 'Free: use ChatGPT, Gemini or Claude in your browser', free: true, m: '', c: '#2e9c6a', l: 'C' },
   openai: { n: 'ChatGPT (API)', d: 'Paid API key', free: false, m: 'gpt-4o-mini', c: '#10a37f', l: 'O' },
   claude: { n: 'Claude (API)', d: 'Paid API key', free: false, m: 'claude-haiku-5-5', c: '#d97757', l: 'A' }
 };
 const aiReady = () => S.ai.p === 'copy' || !!S.ai.keys[S.ai.p];
 async function askAI(prompt) {
-  const p = S.ai.p, key = S.ai.keys[p], model = S.ai.models[p] || PROV[p].m;
+  const p = S.ai.p;
   if (p === 'copy') return copyFlow(prompt);
-  if (!key) { const k = await keyModal(p); if (k === 'copy') return copyFlow(prompt); return askAI(prompt); }
+  if (!S.ai.keys[p]) { const k = await keyModal(p); if (k === 'copy') return copyFlow(prompt); }
+  try { return await askAI1(prompt); }
+  catch (e) {
+    if (!/model|not found|no longer|decommission|deprecat|not available|not supported|404/i.test(e.message)) throw e;
+    const m = await findModel(p).catch(() => null);
+    if (!m || m === (S.ai.models[p] || PROV[p].m)) throw e;
+    S.ai.models[p] = m; save(); toast('Switched to the newer model ' + m);
+    return askAI1(prompt);
+  }
+}
+async function findModel(p) {
+  const key = S.ai.keys[p], rank = id => { let s = 0; if (/flash-lite/.test(id)) s += 30; else if (/flash/.test(id)) s += 20; if (/gpt-oss-120b|70b|120b/.test(id)) s += 25; if (/:free$|^openrouter\/free$/.test(id)) s += 10; if (/preview|exp|image|tts|audio|live|embed|vision|guard|whisper|thinking/.test(id)) s -= 50; const v = id.match(/(\d+(?:\.\d+)?)/); return s + (v ? parseFloat(v[1]) : 0); };
+  if (p === 'gemini') { const j = await (await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`)).json(); const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', '')).filter(id => /^gemini/.test(id)); return ids.sort((x, y) => rank(y) - rank(x))[0]; }
+  const url = { groq: 'https://api.groq.com/openai/v1/models', openrouter: 'https://openrouter.ai/api/v1/models', openai: 'https://api.openai.com/v1/models' }[p]; if (!url) return null;
+  const j = await (await fetch(url, { headers: { Authorization: 'Bearer ' + key } })).json(); let ids = (j.data || []).map(m => m.id);
+  if (p === 'openrouter') ids = ids.filter(id => /:free$/.test(id)); if (p === 'openai') ids = ids.filter(id => /^gpt-[\d.]+(-mini)?$/.test(id));
+  return ids.sort((x, y) => rank(y) - rank(x))[0];
+}
+async function askAI1(prompt) {
+  const p = S.ai.p, key = S.ai.keys[p], model = S.ai.models[p] || PROV[p].m;
   let r, j;
   if (p === 'gemini') {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
@@ -624,8 +644,8 @@ function bindSettings() {
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
-  on('savekey', () => { const p = S.ai.p; S.ai.keys[p] = $('#key').value.trim(); S.ai.models[p] = $('#mdl').value.trim() || PROV[p].m; save(); toast('Key saved on this device.'); });
-  on('test', async () => { const p = S.ai.p; S.ai.keys[p] = $('#key').value.trim(); S.ai.models[p] = $('#mdl').value.trim() || PROV[p].m; save(); toast('Testing…'); try { const r = await askAI('Reply with just the word: ready'); toast(r ? 'It works! The AI replied.' : 'No reply. Check the key.'); } catch (e) { toast('Not working: ' + e.message.slice(0, 120)); } });
+  on('savekey', () => { const p = S.ai.p; S.ai.keys[p] = $('#key').value.trim(); { const m = $('#mdl').value.trim(); if (m && m !== PROV[p].m) S.ai.models[p] = m; else delete S.ai.models[p]; } save(); toast('Key saved on this device.'); });
+  on('test', async () => { const p = S.ai.p; S.ai.keys[p] = $('#key').value.trim(); { const m = $('#mdl').value.trim(); if (m && m !== PROV[p].m) S.ai.models[p] = m; else delete S.ai.models[p]; } save(); toast('Testing…'); try { const r = await askAI('Reply with just the word: ready'); toast(r ? 'It works! The AI replied.' : 'No reply. Check the key.'); } catch (e) { toast('Not working: ' + e.message.slice(0, 120)); } });
   on('guide', () => { const p = S.ai.p; modal(`<h2>Get a ${PROV[p].free ? 'free ' : ''}${PROV[p].n} key</h2><ol class="steps">${GUIDE[p].map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="row" style="margin-top:14px;flex-wrap:wrap"><a class="btn pri" href="${LINK[p]}" target="_blank" rel="noopener">Open the key page</a><button class="btn ghost" data-close>Done</button></div><p class="small muted" style="margin-top:10px">Keep your key private. Each friend should make their own free key.</p>`); });
   on('exp', async () => { const d = JSON.stringify({ ...S, ai: { ...S.ai, keys: {} } }); try { await navigator.clipboard.writeText(d); toast('Copied. Paste it on your other device.'); } catch (e) { modal(`<h3>Your data</h3><textarea rows="8" readonly>${esc(d)}</textarea><button class="btn ghost" data-close style="margin-top:10px">Close</button>`); } });
   on('imp', () => { const l = modal(`<h3>Paste your data</h3><textarea id="impt" rows="8"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="impok">Load</button><button class="btn ghost" data-close>Cancel</button></div>`); l.querySelector('#impok').onclick = () => { try { const d = JSON.parse(l.querySelector('#impt').value); S = Object.assign({}, DEF, d, { ai: S.ai }); save(); closeModal(); toast('Data loaded.'); render(); } catch (e) { toast('That does not look like Kotha data.'); } }; });
