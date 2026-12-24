@@ -99,7 +99,7 @@ const IC = {
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['listen', 'Listen'], ['speak', 'Speak'], ['write', 'Write']];
 function chrome(r) {
-  const top = { book: 'read', add: 'read', video: 'listen', coach: 'speak' }[r] || r;
+  const top = { book: 'read', add: 'read', video: 'listen', coach: 'speak', shadow: 'speak', dictate: 'listen' }[r] || r;
   $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
   $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['coach', 'AI partner'], ['mistakes', 'My mistakes'], ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
 }
@@ -448,6 +448,7 @@ V.speak = async () => {
   const rec = !!SP.rec;
   return `<div class="pad stack" style="max-width:760px;margin:0 auto"><h1>${T('Speak')}</h1>
   <a class="card row" href="#coach" style="text-decoration:none;color:inherit;gap:14px"><span class="ball" style="width:50px;height:50px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:#10201a">${ic('coach', 24)}</span><span style="flex:1"><b style="font-size:17px">Talk with the AI partner</b><br><span class="small muted">Job interview, IELTS examiner, shop, doctor and more</span></span><span class="btn pri" style="height:40px">Start</span></a>
+  <a class="card row" href="#shadow" style="text-decoration:none;color:inherit;gap:14px"><span class="ball" style="width:50px;height:50px;background:radial-gradient(circle at 30% 25%,#9ff0d0,#2bb88c 50%,#13795b)">${ic('sound', 24)}</span><span style="flex:1"><b style="font-size:17px">Copy the speaker</b><br><span class="small muted">Hear a sentence, record yourself, compare</span></span><span class="btn ghost" style="height:40px">Start</span></a>
   <div class="seg" role="group" aria-label="Part">${[1, 2, 3].map(p => `<button data-part="${p}" aria-pressed="${SP.part === p}">Part ${p}${p === 2 ? ' · Today' : ''}</button>`).join('')}</div>
   ${body}
   <div class="cam" id="cam">${SP.url && !rec ? (SP.mode === 'video' ? `<video src="${SP.url}" controls playsinline></video>` : `<div class="ring"><audio src="${SP.url}" controls style="pointer-events:auto"></audio></div>`) : `<video id="live" muted playsinline autoplay></video>`}
@@ -585,7 +586,10 @@ V.settings = () => {
   ${p !== 'copy' ? `<div class="card stack"><div><label class="l" for="key">${PROV[p].n} key</label><input type="password" id="key" value="${esc(S.ai.keys[p] || '')}" placeholder="Paste your key here" autocomplete="off"></div>
    <div><label class="l" for="mdl">Model (leave as it is unless you know)</label><input type="text" id="mdl" value="${esc(S.ai.models[p] || PROV[p].m)}"></div>
    <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="savekey">Save key</button><button class="btn ghost" id="test">Test it</button><button class="btn gold" id="guide">How to get a free key</button></div></div>` : `<div class="card"><p>With copy and paste, Kotha prepares the request for you. You paste it into the free ChatGPT, Gemini or Claude website, then paste the answer back. No key needed.</p></div>`}
-  <div class="card stack"><h3>Your data</h3><p class="muted">Your progress is saved in this browser on this device. Copy it to move to another device.</p>
+  <div class="card stack"><h3>Save my progress</h3><p class="muted">Your progress lives in this browser on this device. Save a backup file to keep it safe or to move to a new phone or laptop. Your AI keys are not put in the file.</p>
+   <div class="small muted">${Object.keys(S.known).length} words learned · ${S.tests.length} tests · ${S.mybooks.length} of your books · ${S.mist.length} mistakes saved<br>Last backup: ${S.lastBackup || 'never'}</div>
+   <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="bksave">⬇ Save backup file</button><button class="btn ghost" id="bkload">⬆ Load a backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div>
+   <p class="small muted" style="margin-top:4px">Or copy it as text:</p>
    <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="exp">Copy my data</button><button class="btn ghost" id="imp">Paste data</button><button class="btn ghost" id="install" hidden>Install app</button></div></div>
   <p class="small muted">Kotha is free. Stories come from public-domain classics. AI scores are estimates, not official IELTS results.</p></div>`;
 };
@@ -601,6 +605,7 @@ let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.pre
 function bindSettings() {
   const sv = () => { S.name = $('#nm').value.trim(); S.target = Math.min(9, Math.max(4, parseFloat($('#tg').value) || 7)); S.exam = $('#ex').value; S.goal = +$('#gl').value; S.testDay = +$('#td').value; S.rgoal = +$('#rg').value; S.lgoal = +$('#lg').value; setWords(+$('#wd').value, $('#wl').value); save(); };
   ['nm', 'tg', 'ex', 'gl', 'td', 'wd', 'wl', 'rg', 'lg'].forEach(i => $('#' + i).onchange = sv);
+  $('#bksave').onclick = saveBackup; $('#bkload').onclick = () => $('#bkfile').click(); $('#bkfile').onchange = e => e.target.files[0] && loadBackup(e.target.files[0]);
   main.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th; save(); applyTheme(); render(); });
   main.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); render(); });
   main.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.ai.p = b.dataset.p; save(); render(); });
@@ -865,6 +870,7 @@ V.listen = () => {
   <div class="card" style="background:linear-gradient(165deg,var(--deep1),var(--deep2));color:#fff"><div class="row" style="gap:14px"><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true" style="flex:none"><circle cx="44" cy="44" r="36" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="44" cy="44" r="36" fill="none" stroke="#f2b84b" stroke-width="9" stroke-linecap="round" stroke-dasharray="${f * c} ${c}" transform="rotate(-90 44 44)"/><text x="44" y="47" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${Math.floor(s / 60)}</text><text x="44" y="62" text-anchor="middle" font-size="10" fill="#b9d3c9">of ${S.lgoal} min</text></svg>
   <div style="flex:1;min-width:0"><div class="small" style="color:#b9d3c9;font-weight:800">Listening today</div><div style="font-size:18px;font-weight:800">${left ? `${left} minute${left === 1 ? '' : 's'} to go` : 'Goal reached! 🎉'}</div><div class="small" style="color:#cde3da;margin-top:4px">🔥 ${st}-day listening streak</div>
   ${S.lastVid ? `<a class="btn gold" href="#video-${encodeURIComponent(S.lastVid)}" style="height:38px;margin-top:8px">▶ Continue listening</a>` : `<p class="small" style="color:#cde3da;margin-top:6px">The timer counts while a video plays.</p>`}</div></div></div>
+  <a class="card row" href="#dictate" style="text-decoration:none;color:inherit;gap:14px"><span class="ball" style="width:50px;height:50px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:#10201a">${ic('write', 24)}</span><span style="flex:1"><b style="font-size:17px">Listen and type</b><br><span class="small muted">Hear a sentence and write it. Good for spelling and IELTS Listening.</span></span><span class="btn pri" style="height:40px">Start</span></a>
   <div class="chips" role="group" aria-label="Level">${['All', 'A2', 'B1', 'B2', 'C1', 'IELTS', 'My videos'].map(l => `<button data-lf="${l}" aria-pressed="${l === LF}">${l}</button>`).join('')}</div>
   ${LF !== 'My videos' ? `<h3>Channels</h3><div class="grid2" style="gap:10px">${chs.map(x => x[7] ? `<a class="card row" href="#video-c.${x[0]}" style="padding:12px 14px;gap:12px;text-decoration:none;color:inherit">${ballC(x[5], x[6])}<span style="flex:1;min-width:0"><b>${x[1]}</b><br><span class="small muted">${x[2]}</span></span>${tag(x[3])}</a>`
     : `<a class="card row" href="${x[8]}" target="_blank" rel="noopener" style="padding:12px 14px;gap:12px;text-decoration:none;color:inherit">${ballC(x[5], x[6])}<span style="flex:1;min-width:0"><b>${x[1]}</b><br><span class="small muted">${x[2]} · opens YouTube ↗</span></span>${tag(x[3])}</a>`).join('') || '<p class="muted">No channels at this level yet. Add your own below.</p>'}</div>` : ''}
@@ -1052,8 +1058,102 @@ function planCard() {
    ${nx ? `<a class="btn pri" href="${nx[4]}" style="margin-top:12px;width:100%;height:52px;font-size:16px">▶ ${n ? 'Continue' : 'Start'} · ${nx[2]}</a>` : ''}</div>`;
 }
 
+// ---------- sentences for shadowing and dictation ----------
+const lcsMask = (A, B) => { const n = A.length, m = B.length, d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) d[i][j] = A[i] === B[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]); const ok = new Array(n).fill(false); let i = 0, j = 0; while (i < n && j < m) { if (A[i] === B[j]) { ok[i] = true; i++; j++; } else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; } return ok; };
+const wds = s => (String(s).toLowerCase().replace(/[’']/g, "'").match(/[a-z0-9']+/g) || []);
+function sentPool(lv) {
+  const out = [];
+  VOCAB.forEach(v => { if (v[3] && v[3].split(' ').length >= 5 && v[3].split(' ').length <= 16) out.push({ t: v[3], l: v[4], k: v[0], bn: v[2] }); });
+  PHRASES.forEach(p => { if (p[0].split(' ').length >= 4) out.push({ t: p[0], l: p[3], k: '', bn: p[1] }); });
+  const i = Math.max(0, LVS.indexOf(lv)); return out.filter(x => Math.abs(LVS.indexOf(x.l) - i) <= 1);
+}
+function pickSet(seedKey, n) { const pool = sentPool(S.wlevel); const start = (dayNo() * 7 + seedKey) % Math.max(1, pool.length); const out = []; for (let k = 0; k < n && k < pool.length; k++) out.push(pool[(start + k * 13) % pool.length]); return out; }
+
+// ---------- Copy the speaker ----------
+let SH = { set: null, i: 0, rec: null, recog: null, url: null, heard: '', res: null, chunks: [] };
+V.shadow = () => {
+  if (!SH.set) SH.set = pickSet(1, 10);
+  const s = SH.set[SH.i]; if (!s) { const sc = SH.set.filter(x => x.sc != null), avg = sc.length ? Math.round(sc.reduce((a, x) => a + x.sc, 0) / sc.length) : 0; return `<div class="pad stack" style="max-width:640px;margin:0 auto;text-align:center"><p class="kicker">Copy the speaker</p><h1>Done! Average ${avg}%</h1><p class="muted">Copying a speaker every day makes your English sound more natural.</p><button class="btn pri" id="shnew">10 new sentences</button><a class="btn ghost" href="#speak">Back to Speak</a></div>`; }
+  const r = SH.res, A = wds(s.t);
+  return `<div class="pad stack" style="max-width:640px;margin:0 auto"><div><p class="kicker">Speak · Copy the speaker</p><h1>Copy the <i class="serif" style="color:var(--gold)">speaker</i></h1><p class="small muted">Sentence ${SH.i + 1} of ${SH.set.length} · ${s.l}. Listen, then say it the same way.</p></div>
+  <div class="card" style="text-align:center;padding:22px 16px"><p class="serif" style="font-size:23px;line-height:1.4">${r ? A.map((w, i) => `<span style="color:${r.ok[i] ? 'var(--p2)' : 'var(--coral2)'}">${esc(w)}</span>`).join(' ') : '“' + esc(s.t) + '”'}</p>${s.k ? `<p class="small muted" style="margin-top:8px">Key word: <b>${esc(s.k)}</b> · <span class="bn">${esc(s.bn)}</span></p>` : `<p class="bn muted" style="margin-top:8px">${esc(s.bn)}</p>`}</div>
+  <div class="row" style="gap:8px"><button class="btn ghost" id="shplay" style="flex:1">🔊 Listen</button><button class="btn ghost" id="shslow" style="flex:1">🐢 Slow</button></div>
+  <button class="btn ${SH.rec ? 'red' : 'gold'}" id="shrec" style="height:56px">${SH.rec ? '■ Stop recording' : '🎙 Record yourself'}</button>
+  ${r ? `<div class="card row between"><div><b style="font-size:30px;color:${r.sc >= 80 ? 'var(--p2)' : 'var(--gold)'}">${r.sc}%</b><p class="small muted">words matched</p></div><p class="small muted" style="text-align:right;max-width:60%">${r.sc >= 90 ? 'Excellent! Very close to the speaker.' : r.miss.length ? 'Missed: <b>' + r.miss.slice(0, 4).map(esc).join(', ') + '</b>. Listen again and copy the rhythm.' : 'Good. Try to match the speed.'}</p></div>` : ''}
+  ${SH.url ? `<div class="row" style="gap:8px"><button class="btn ghost" id="shboth" style="flex:1">▶ Play both</button><button class="btn ghost" id="shme" style="flex:1">▶ Only me</button></div>` : ''}${r || SH.url ? '' : `<p class="small muted" style="text-align:center">${'webkitSpeechRecognition' in window || 'SpeechRecognition' in window ? 'The app listens and shows which words matched.' : 'Your browser cannot check words, but you can still record and compare. Chrome works best.'}</p>`}
+  <div class="row" style="gap:8px"><button class="btn ghost" id="shprev" style="flex:1" ${SH.i ? '' : 'disabled'}>Previous</button><button class="btn pri" id="shnext" style="flex:1">Next →</button></div></div>`;
+};
+function shStop() { try { SH.recog?.stop(); } catch (e) { } try { SH.rec?.state === 'recording' && SH.rec.stop(); } catch (e) { } }
+function shReset() { if (SH.url) URL.revokeObjectURL(SH.url); SH.url = null; SH.res = null; SH.heard = ''; }
+function bindShadow() {
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  const s = SH.set?.[SH.i];
+  on('shnew', () => { SH.set = null; SH.i = 0; shReset(); render(); });
+  if (!s) return;
+  on('shplay', () => say(s.t)); on('shslow', () => say(s.t, 0.65));
+  on('shme', () => new Audio(SH.url).play());
+  on('shboth', () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.t); u.lang = 'en-GB'; u.rate = .95; u.onend = () => new Audio(SH.url).play(); speechSynthesis.speak(u); } catch (e) { new Audio(SH.url).play(); } });
+  on('shprev', () => { shStop(); shReset(); SH.i--; render(); });
+  on('shnext', () => { shStop(); shReset(); SH.i++; if (SH.i >= SH.set.length) log('speak'); render(); });
+  on('shrec', async () => {
+    if (SH.rec) { shStop(); return; }
+    shReset(); let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('Please allow the microphone.'); }
+    SH.chunks = []; const mr = new MediaRecorder(stream); SH.rec = mr;
+    mr.ondataavailable = e => e.data.size && SH.chunks.push(e.data);
+    mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); SH.url = URL.createObjectURL(new Blob(SH.chunks, { type: mr.mimeType })); SH.rec = null; setTimeout(finish, 600); };
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (R) { try { const r = new R(); r.lang = 'en-GB'; r.continuous = true; r.onresult = e => { SH.heard = [...e.results].map(x => x[0].transcript).join(' '); }; r.start(); SH.recog = r; } catch (e) { } }
+    mr.start(); render(); setTimeout(() => { if (SH.rec === mr) shStop(); }, 15000);
+  });
+  function finish() { const A = wds(s.t), ok = lcsMask(A, wds(SH.heard)), sc = SH.heard ? Math.round(ok.filter(Boolean).length / A.length * 100) : null; SH.res = sc == null ? { ok: A.map(() => true), sc: 0, miss: [] } : { ok, sc, miss: A.filter((w, i) => !ok[i]) }; if (sc == null) SH.res = null; s.sc = sc; SH.recog = null; render(); }
+}
+
+// ---------- Listen and type ----------
+let DC = { set: null, i: 0, done: false, a: '', ok: 0, tot: 0 };
+V.dictate = () => {
+  if (!DC.set) DC.set = pickSet(5, 8);
+  const s = DC.set[DC.i];
+  if (!s) return `<div class="pad stack" style="max-width:640px;margin:0 auto;text-align:center"><p class="kicker">Listen and type</p><h1>${DC.ok} of ${DC.tot} words right</h1><p class="muted">Sentences with mistakes were saved in <a href="#mistakes">My mistakes</a>.</p><button class="btn pri" id="dcnew">8 new sentences</button><a class="btn ghost" href="#listen">Back to Listen</a></div>`;
+  const A = wds(s.t), B = wds(DC.a), ok = DC.done ? lcsMask(A, B) : null;
+  return `<div class="pad stack" style="max-width:640px;margin:0 auto"><div><p class="kicker">Listen · Dictation</p><h1>Listen and <i class="serif" style="color:var(--gold)">type</i></h1><p class="small muted">Sentence ${DC.i + 1} of ${DC.set.length} · ${s.l}. Listen as many times as you like, then type what you hear.</p></div>
+  <div style="display:grid;place-items:center;margin:8px 0"><button id="dcplay" aria-label="Play the sentence" style="width:116px;height:116px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff7d6,#f7cd76 35%,#b37a12);font-size:42px;box-shadow:0 0 50px rgba(242,184,75,.35)">🔊</button></div>
+  <div class="row" style="justify-content:center;gap:8px"><button class="btn ghost" id="dcslow" style="height:40px">🐢 Slow</button></div>
+  <textarea id="dcin" rows="3" placeholder="Type the sentence here" ${DC.done ? 'disabled' : ''} autocomplete="off" autocapitalize="off" spellcheck="false">${esc(DC.a)}</textarea>
+  ${DC.done ? `<div class="card" style="font-size:18px;line-height:1.6">${A.map((w, i) => ok[i] ? `<span style="color:var(--p2)">${esc(w)}</span>` : `<b style="color:var(--coral2);text-decoration:underline">${esc(w)}</b>`).join(' ')}<p class="small muted" style="margin-top:8px">${ok.filter(Boolean).length} of ${A.length} words right. Red words were missed or misspelled.</p></div><button class="btn pri" id="dcnext">Next sentence →</button>` : `<button class="btn pri" id="dccheck">Check</button>`}</div>`;
+};
+function bindDictate() {
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on('dcnew', () => { DC = { set: null, i: 0, done: false, a: '', ok: 0, tot: 0 }; render(); });
+  const s = DC.set?.[DC.i]; if (!s) return;
+  on('dcplay', () => say(s.t)); on('dcslow', () => say(s.t, 0.65));
+  if (!DC.done && !DC.played) { DC.played = true; setTimeout(() => say(s.t), 400); }
+  on('dccheck', () => { const a = $('#dcin').value.trim(); if (!a) return toast('Type what you heard first.'); DC.a = a; DC.done = true; const A = wds(s.t), ok = lcsMask(A, wds(a)), n = ok.filter(Boolean).length; DC.ok += n; DC.tot += A.length; if (n < A.length) addMist([{ wrong: a, right: s.t, why: 'Listen and type: ' + A.filter((w, i) => !ok[i]).join(', ') }], 'Listen'); save(); render(); });
+  on('dcnext', () => { DC.i++; DC.done = false; DC.a = ''; DC.played = false; if (DC.i >= DC.set.length) log('listen'); render(); });
+}
+
+// ---------- Backup file ----------
+async function saveBackup() {
+  let books = []; try { books = await dbAll('books'); } catch (e) { }
+  const data = JSON.stringify({ app: 'kotha', v: 1, at: new Date().toISOString(), state: { ...S, ai: { ...S.ai, keys: {} } }, books });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `kotha-backup-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  S.lastBackup = today(); save(); toast('Backup file saved. Keep it somewhere safe.'); render();
+}
+function loadBackup(file) {
+  const fr = new FileReader();
+  fr.onload = async () => {
+    let j; try { j = JSON.parse(fr.result); } catch (e) { return toast('This is not a Kotha backup file.'); }
+    if (j.app !== 'kotha' || !j.state) return toast('This is not a Kotha backup file.');
+    if (!confirm(`Load the backup from ${String(j.at).slice(0, 10)}? It replaces the progress on this device.`)) return;
+    const keys = S.ai.keys; S = Object.assign({}, DEF, j.state); S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai); S.ai.keys = Object.assign({}, j.state.ai?.keys, keys);
+    try { for (const b of j.books || []) await dbPut('books', b); } catch (e) { }
+    save(); applyTheme(); toast('Backup loaded.'); go('today');
+  };
+  fr.readAsText(file);
+}
+
 // ---------- router ----------
-const BIND = { coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { shadow: bindShadow, dictate: bindDictate, coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
@@ -1062,6 +1162,7 @@ async function render() {
   if (r !== 'book') stopReadTimer();
   if (r !== 'video' && LT.key) stopListen();
   if (r !== 'coach') stopCRec();
+  if (r !== 'shadow') shStop();
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   const my = ++seq; const html = await V[r](arg);
