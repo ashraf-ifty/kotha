@@ -3,6 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
+const APP_V = '2.1';
 const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark', mist: [], chat: null, gdone: {}, mocks: [], mock: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
@@ -625,6 +626,7 @@ V.settings = () => {
    <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="bksave">⬇ Save backup file</button><button class="btn ghost" id="bkload">⬆ Load a backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div>
    <p class="small muted" style="margin-top:4px">Or copy it as text:</p>
    <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="exp">Copy my data</button><button class="btn ghost" id="imp">Paste data</button><button class="btn ghost" id="install" hidden>Install app</button></div></div>
+  <p class="small muted">Kotha version ${APP_V} · AI model: ${esc(S.ai.p === 'copy' ? 'copy and paste' : (S.ai.models[S.ai.p] || PROV[S.ai.p].m))}</p>
   <p class="small muted">Kotha is free. Stories come from public-domain classics. AI scores are estimates, not official IELTS results.</p></div>`;
 };
 const GUIDE = {
@@ -1353,5 +1355,5 @@ async function render() {
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 applyTheme(); render();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && location.protocol === 'https:') { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }); let done = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); }
 }
