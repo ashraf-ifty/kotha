@@ -1,4 +1,4 @@
-const C='kotha-v18';const FILES=['./','index.html','style.css','app.js','data.js','tests.js','grammar.js','content2.js','vocab.js','phrases.js','vocab2.js','vocab3.js','phrases2.js','phrases3.js','tests3.js','art.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='kotha-v19';const FILES=['./','index.html','style.css','app.js','data.js','tests.js','grammar.js','content2.js','vocab.js','phrases.js','vocab2.js','vocab3.js','vocab4.js','phrases2.js','phrases3.js','tests3.js','art.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
