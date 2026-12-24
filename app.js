@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const APP_V = '2.2';
+const APP_V = '3.0';
 const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 6, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark', mist: [], chat: null, gdone: {}, mocks: [], mock: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
@@ -135,9 +135,10 @@ const IC = {
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['listen', 'Listen'], ['speak', 'Speak'], ['write', 'Write']];
 function chrome(r) {
-  const top = { book: 'read', add: 'read', video: 'listen', coach: 'speak', shadow: 'speak', dictate: 'listen' }[r] || r;
-  $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
-  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['coach', 'AI partner'], ['grammar', 'Grammar'], ['mistakes', 'My mistakes'], ['test', 'Weekly test'], ['mock', 'Mock test'], ['badges', 'Badges'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
+  const sec = secOf(r)[0]; document.body.dataset.sec = sec;
+  $('#nav').innerHTML = SEC.map(([k, n, sy]) => `<a href="#${SECHOME[k]}" ${sec === k ? 'aria-current="page"' : ''}>${navIco(sy, sec === k)}${T(n)}</a>`).join('');
+  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + SEC.map(([k, n, sy]) => `<a href="#${SECHOME[k]}" ${sec === k ? 'aria-current="page"' : ''}>${navIco(sy, sec === k)}${T(n)}</a>`).join('') + `<button class="sidetheme" id="sidetheme">${S.theme === 'dark' ? '☀ ' + T('Day') : '☾ ' + T('Night')}</button>`;
+  const st = document.getElementById('sidetheme'); if (st) st.onclick = toggleTheme;
 }
 
 // ---------- views ----------
@@ -146,7 +147,7 @@ V.today = () => {
   const h = new Date().getHours(), greet = T(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
   const done = doneToday(), cue = CUES[dayNo() % CUES.length];
   const days = S.exam ? Math.max(0, Math.round((new Date(S.exam + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5)) : '–';
-  const pct = Math.min(1, done.length / S.goal), circ = 88;
+  const ps = planSteps(), pn = ps.filter(x => x[5]).length, pct = pn / ps.length, circ = 88;
   const cal = []; const d0 = new Date(); d0.setDate(d0.getDate() - 27);
   for (let i = 0; i < 28; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); const k = dkey(d); cal.push(`<i class="${active(k) ? 'on' : ''} ${k === today() ? 'today' : ''}" title="${k}"></i>`); }
   const plan = [['words', 'Learn 10 words', 'words'], ['read', 'Read a story', 'read'], ['speak', 'Speak for 1 minute', 'speak'], ['write', 'Write an essay', 'write']];
@@ -159,21 +160,16 @@ V.today = () => {
   <h1 style="max-width:260px;margin-top:4px">${greet}${S.name ? `, <i style="color:var(--gold2)">${esc(S.name)}.</i>` : ''}</h1>
   <div class="stats">
    <div class="glass stat"><svg aria-hidden="true" width="30" height="34" viewBox="-22 -28 44 52">${flame(0, 0, 1)}</svg><div><b>${streak()}</b><span>${T('day streak')}</span></div></div>
-   <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f2b84b" stroke-width="5" stroke-linecap="round" stroke-dasharray="${pct * circ} 88" transform="rotate(-90 18 18)"/></svg><div><b>${Math.min(done.length, S.goal)}/${S.goal}</b><span>${T('daily goal')}</span></div></div>
+   <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f2b84b" stroke-width="5" stroke-linecap="round" stroke-dasharray="${pct * circ} 88" transform="rotate(-90 18 18)"/></svg><div><b>${pn}/${ps.length}</b><span>${T('today\'s plan')}</span></div></div>
    <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40">${box(6, 16, 14, 14, 14, '#f7cd76')}</svg><div><b>${days}</b><span>${T('days to exam')}</span></div></div>
   </div></section>
-  <div class="pad stack">${planCard()}${journeyCard(done)}${moreTiles()}<div class="grid2">
+  <div class="pad stack">${planIslands()}<div class="grid2">
    <div class="card row" style="gap:14px">
     <div style="width:84px;height:104px;flex:none;border-radius:20px;background:linear-gradient(160deg,var(--warm1),var(--warm2));display:grid;place-items:center"><svg aria-hidden="true" width="70" height="96" viewBox="0 0 70 96"><g class="fl3">${mic(35, 46, 1.15)}</g></svg></div>
     <div style="flex:1"><div class="small" style="font-weight:800;color:#8a5a00">Today's topic · Part 2</div><h3 style="margin-top:4px;line-height:1.3">${esc(cue[0])}</h3>
     <a class="btn dark" href="#speak" style="height:42px;margin-top:10px;width:100%">${T('Record 1-minute video')}</a></div></div>
   </div>
-  <a class="card row" href="#test" style="text-decoration:none;color:inherit;gap:14px;background:linear-gradient(120deg,var(--warm1),var(--card))"><span class="ball" style="width:52px;height:52px;background:radial-gradient(circle at 30% 25%,#ffe9a0,var(--gold) 50%,#c98a1a);color:#10201a">${ic('test', 26)}</span><span style="flex:1"><b style="font-size:17px">Weekly test</b><br><span class="small muted">${testDone() ? 'Done this week. See your result.' : new Date().getDay() === S.testDay ? 'Today is test day. About 45 to 60 minutes.' : 'Next test: ' + DAYS[S.testDay] + '. Words, reading, listening, writing, speaking.'}</span></span><span class="btn ${new Date().getDay() === S.testDay && !testDone() ? 'pri' : 'ghost'}" style="height:42px">${testDone() ? 'View' : 'Start'}</span></a>
-  <div class="grid2">
-   <div class="card"><div class="row between"><h3>Last 4 weeks</h3><span class="small muted">${Object.keys(S.days).filter(active).length} active days</span></div><div class="cal" style="margin-top:12px">${cal.join('')}</div></div>
-   <a class="card" href="#progress" style="text-decoration:none;color:inherit"><div class="row between"><h3>${T('Band scores')}</h3><span class="small" style="color:var(--coral2);font-weight:800">Target ${fmt(S.target)}</span></div>
-   ${last ? `<div style="font-size:40px;font-weight:800;line-height:1;margin-top:8px">${fmt(last.o)}</div><div class="stack" style="gap:8px;margin-top:12px">${[['Listening', 'L'], ['Reading', 'R'], ['Writing', 'W'], ['Speaking', 'S']].map(([n, k]) => `<div class="bar"><span>${n}</span><div class="tr"><i style="width:${last[k] / 9 * 100}%"></i></div><b>${fmt(last[k])}</b></div>`).join('')}</div>` : `<p class="muted" style="margin-top:10px">Add your first mock test score to see your progress chart.</p><span class="btn ghost" style="margin-top:12px">Add a score</span>`}</a>
-  </div></div>`;
+  </div>`;
 };
 
 // Words
@@ -992,6 +988,7 @@ function journeyCard(done) {
 }
 function bindToday() {
   const t = document.getElementById('theme'); if (t) t.onclick = toggleTheme;
+  const pr = document.getElementById('planrun'); if (pr) pr.onclick = () => { S.planRun = today(); save(); const nx = planSteps().find(x => !x[5]); if (nx) location.hash = nx[4].slice(1); };
   main.querySelectorAll('[data-isl]').forEach(g => { const f = () => { LV = g.dataset.isl; go('read'); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter') f(); }; });
 }
 
@@ -1334,8 +1331,139 @@ function moreTiles() {
   return `<div class="card"><h3>More practice</h3><div class="tiles">${t.map(x => `<a href="#${x[0]}" class="tile">${ic(x[1], 22)}<span>${x[2]}</span></a>`).join('')}</div></div>`;
 }
 
+// ---------- 3D look: glossy icons, 5 sections, tabs ----------
+const G3DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+${[['gG', '#8ff0c8', '#23a37f', '#06402f'], ['gY', '#fff0c0', '#f2b84b', '#9a5f12'], ['gR', '#ffc4b2', '#e8664a', '#7d2412'], ['gB', '#c2e8ff', '#4aa3d6', '#123c5a'], ['gP', '#e5ccff', '#9b6bd6', '#3a1d5e'], ['gS', '#ffffff', '#cfd8dc', '#5d6b73']].map(([i, a, b, c]) => `<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('')}
+<linearGradient id="lG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd3a5"/><stop offset="1" stop-color="#0a4f3f"/></linearGradient>
+<linearGradient id="lY3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe09a"/><stop offset="1" stop-color="#c7821f"/></linearGradient>
+<linearGradient id="sand3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset="1" stop-color="#b98a45"/></linearGradient>
+<linearGradient id="soil3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#3b2410"/></linearGradient>
+<radialGradient id="shd3"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin', G3DEFS);
+const SYM = {
+  book: '<path d="M-14 -10 q14 -6 14 2 q0 -8 14 -2 v22 q-14 -6 -14 2 q0 -8 -14 -2z" fill="#fff"/><path d="M0 -8 v22" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>',
+  mic: '<rect x="-6" y="-16" width="12" height="21" rx="6" fill="#fff"/><path d="M-11 -2 a11 11 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M0 9 v7 M-6 16 h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  check: '<path d="M-10 0 l7 7 l13 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  head: '<path d="M-13 6 v-4 a13 13 0 0 1 26 0 v4" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="-16" y="2" width="8" height="13" rx="3" fill="#fff"/><rect x="8" y="2" width="8" height="13" rx="3" fill="#fff"/>',
+  pen: '<path d="M-12 12 l3 -10 l15 -15 l7 7 l-15 15z" fill="#fff"/><path d="M-12 12 l3 -10 l7 7z" fill="rgba(0,0,0,.25)"/>',
+  star: '<path d="M0 -15 l4.6 9.4 l10.4 1.5 l-7.5 7.3 l1.8 10.3 l-9.3 -4.9 l-9.3 4.9 l1.8 -10.3 l-7.5 -7.3 l10.4 -1.5z" fill="#fff"/>',
+  chat: '<path d="M-15 -11 h30 a4 4 0 0 1 4 4 v13 a4 4 0 0 1 -4 4 h-16 l-8 7 v-7 h-6 a4 4 0 0 1 -4 -4 v-13 a4 4 0 0 1 4 -4z" fill="#fff"/><circle cx="-7" cy="-1" r="2.3" fill="rgba(0,0,0,.3)"/><circle cx="0" cy="-1" r="2.3" fill="rgba(0,0,0,.3)"/><circle cx="7" cy="-1" r="2.3" fill="rgba(0,0,0,.3)"/>',
+  cal: '<rect x="-14" y="-11" width="28" height="25" rx="5" fill="#fff"/><rect x="-14" y="-11" width="28" height="8" rx="4" fill="rgba(0,0,0,.25)"/><path d="M-8 -15 v6 M8 -15 v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  save: '<path d="M-13 -13 h21 l5 5 v21 h-26z" fill="#fff"/><rect x="-7" y="-13" width="12" height="8" fill="rgba(0,0,0,.25)"/><rect x="-8" y="2" width="16" height="9" rx="2" fill="rgba(0,0,0,.2)"/>',
+  gear: '<circle r="9" fill="none" stroke="#fff" stroke-width="5"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M0 -15v3M0 12v3M-15 0h3M12 0h3M-10.6 -10.6l2 2M8.6 8.6l2 2M-10.6 10.6l2 -2M8.6 -8.6l2 -2"/></g>',
+  band: '<rect x="-15" y="-6" width="30" height="12" rx="6" fill="#fff" transform="rotate(-35)"/><g fill="rgba(0,0,0,.25)" transform="rotate(-35)"><circle cx="-2" cy="-2" r="1.3"/><circle cx="2" cy="2" r="1.3"/><circle cx="2" cy="-2" r="1.3"/><circle cx="-2" cy="2" r="1.3"/></g>',
+  cards: '<rect x="-13" y="-12" width="20" height="26" rx="4" fill="rgba(255,255,255,.55)" transform="rotate(-12)"/><rect x="-7" y="-13" width="20" height="26" rx="4" fill="#fff" transform="rotate(8)"/>',
+  repeat: '<path d="M-12 -2 a12 12 0 0 1 21 -7 M12 2 a12 12 0 0 1 -21 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M9 -15 v7 h-7 M-9 15 v-7 h7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  type: '<rect x="-16" y="-9" width="32" height="20" rx="4" fill="#fff"/><g fill="rgba(0,0,0,.28)"><rect x="-12" y="-5" width="4" height="4" rx="1"/><rect x="-6" y="-5" width="4" height="4" rx="1"/><rect x="0" y="-5" width="4" height="4" rx="1"/><rect x="6" y="-5" width="4" height="4" rx="1"/><rect x="-9" y="4" width="18" height="3" rx="1.5"/></g>',
+  robot: '<rect x="-13" y="-9" width="26" height="20" rx="7" fill="#fff"/><circle cx="-5" cy="1" r="3" fill="#23a37f"/><circle cx="5" cy="1" r="3" fill="#23a37f"/><path d="M0 -9 v-5" stroke="#fff" stroke-width="2.5"/><circle cy="-15" r="2.6" fill="#fff"/>',
+  home: '<path d="M-14 0 l14 -13 l14 13 v13 h-28z" fill="#fff"/><rect x="-4" y="4" width="8" height="9" fill="rgba(0,0,0,.25)"/>',
+  video: '<rect x="-16" y="-10" width="22" height="20" rx="5" fill="#fff"/><path d="M8 -4 l9 -5 v18 l-9 -5z" fill="#fff"/>',
+  trophy: '<path d="M-11 -14 h22 v6 a11 11 0 0 1 -22 0z" fill="#fff"/><path d="M-11 -11 h-5 a5 5 0 0 0 5 8 M11 -11 h5 a5 5 0 0 1 -5 8" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="-3" y="2" width="6" height="7" fill="#fff"/><rect x="-9" y="9" width="18" height="5" rx="2" fill="#fff"/>',
+  fire: '<path d="M0 -16 c8 9 13 14 13 21 a13 13 0 0 1 -26 0 c0 -5 3 -9 6 -11 c0 5 2 8 5 8 c-2 -7 0 -13 2 -18z" fill="#fff"/>',
+  link: '<path d="M-4 4 l8 -8" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="-16" y="-2" width="16" height="10" rx="5" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-45 -8 3)"/><rect x="0" y="-8" width="16" height="10" rx="5" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-45 8 -3)"/>'
+};
+const GR3 = { g: ['gG', '#0a4f3f'], y: ['gY', '#8a5410'], r: ['gR', '#6e1f10'], b: ['gB', '#0f3550'], p: ['gP', '#2e1650'], s: ['gS', '#4a565c'] };
+function ico3(sym, c = 'g', s = 44, cls = '') { const [g, dk] = GR3[c]; return `<svg class="ico3 ${cls}" aria-hidden="true" width="${s}" height="${Math.round(s * 1.12)}" viewBox="-30 -30 60 67" style="overflow:visible;flex:none"><ellipse cx="0" cy="33" rx="22" ry="4" fill="url(#shd3)"/><rect x="-26" y="-22" width="52" height="52" rx="16" fill="${dk}"/><rect x="-26" y="-27" width="52" height="52" rx="16" fill="url(#${g})"/><path d="M-20 -18 q0 -6 8 -6 h24 q8 0 8 6 q-20 -4 -40 0z" fill="#fff" opacity=".5"/><g transform="translate(0 -1)">${SYM[sym] || ''}</g></svg>`; }
+function orb3(sym, c = 'g', s = 44, cls = '') { const [g] = GR3[c]; return `<svg class="ico3 ${cls}" aria-hidden="true" width="${s}" height="${Math.round(s * 1.15)}" viewBox="-30 -30 60 69" style="overflow:visible;flex:none"><ellipse cx="0" cy="35" rx="20" ry="4" fill="url(#shd3)"/><circle r="28" fill="url(#${g})"/><ellipse cx="-9" cy="-14" rx="11" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 -9 -14)"/><g transform="scale(.85)">${SYM[sym] || ''}</g></svg>`; }
+function coin3(emoji, on, s = 56) { return `<svg aria-hidden="true" width="${s}" height="${Math.round(s * 1.15)}" viewBox="-30 -30 60 69" style="overflow:visible"><ellipse cx="0" cy="35" rx="20" ry="4" fill="url(#shd3)"/><circle r="28" fill="url(#${on ? 'gY' : 'gS'})"/><circle r="21" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/><ellipse cx="-9" cy="-14" rx="11" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 -9 -14)"/><text y="8" text-anchor="middle" font-size="22">${emoji}</text></svg>`; }
+const ring3 = (f, s = 54, txt = '') => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 110 110" style="flex:none"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="13"/><circle cx="55" cy="55" r="46" fill="none" stroke="url(#lY3)" stroke-width="13" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="${289 * (1 - Math.max(0, Math.min(1, f)))}" transform="rotate(-90 55 55)" class="ring3"/>${txt !== '' ? `<text x="55" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor" font-family="Plus Jakarta Sans">${txt}</text>` : ''}</svg>`;
+const SEC = [['today', 'Today', 'home', ['today']], ['learn', 'Learn', 'book', ['words', 'grammar', 'mistakes', 'read', 'book', 'add']], ['speak', 'Speak', 'mic', ['coach', 'speak', 'shadow', 'listen', 'video', 'dictate']], ['tests', 'Tests', 'pen', ['tests', 'test', 'mock', 'write']], ['me', 'Me', 'star', ['me', 'badges', 'progress', 'settings']]];
+const SECHOME = { today: 'today', learn: 'words', speak: 'coach', tests: 'tests', me: 'me' };
+const TABS = { learn: [['words', 'Words'], ['words-phrases', 'Phrases'], ['grammar', 'Grammar'], ['read', 'Read'], ['mistakes', 'My mistakes']], speak: [['coach', 'AI partner'], ['speak', '1-min video'], ['shadow', 'Copy'], ['listen', 'Listen'], ['dictate', 'Type']], tests: [['tests', 'Overview'], ['test', 'Weekly test'], ['mock', 'Mock test'], ['write', 'Writing']], me: [['me', 'Me'], ['badges', 'Badges'], ['progress', 'Progress'], ['settings', 'Settings']] };
+const secOf = r => SEC.find(s => s[3].includes(r)) || SEC[0];
+const navIco = (sym, on) => `<svg aria-hidden="true" width="26" height="26" viewBox="-20 -20 40 40">${on ? '<circle r="19" fill="url(#gY)"/><ellipse cx="-6" cy="-10" rx="7" ry="3.5" fill="#fff" opacity=".5"/>' : ''}<g transform="scale(.8)" style="${on ? '' : 'filter:brightness(0) invert(.55)'}">${SYM[sym]}</g></svg>`;
+function tabsBar(r, h) {
+  const sec = secOf(r)[0], t = TABS[sec]; if (!t) return '';
+  const cur = t.find(x => x[0] === h) ? h : (h === 'words' || r !== 'words' ? ({ book: 'read', add: 'read', video: 'listen' }[r] || r) : r);
+  return `<div class="tabs3" role="tablist">${t.map(([k, n]) => `<a role="tab" href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${T(n)}${k === 'mistakes' && dueMist().length ? ` <b class="dot3">${dueMist().length}</b>` : ''}</a>`).join('')}</div>`;
+}
+// Start my plan: guided one-task-at-a-time run
+function planBar(r) {
+  if (S.planRun !== today() || r === 'today') return '';
+  const st = planSteps(), n = st.filter(x => x[5]).length, nx = st.find(x => !x[5]);
+  if (!nx) { S.planRun = ''; save(); return `<a class="planbar3 done" href="#today">🎉 ${T('Plan done for today!')} <b>${T('Back to Today')} ›</b></a>`; }
+  return `<a class="planbar3" href="${nx[4]}"><span>${T('Step')} ${n + 1} ${T('of')} ${st.length}</span><b>${nx[2]} ›</b></a>`;
+}
+// Today: floating island journey of today's plan
+function island3(x, y, w, sym, lbl, state, href) {
+  const h = w * .42;
+  return `<a href="${href}" aria-label="${esc(lbl)}"><g transform="translate(${x} ${y})" class="isl3"><g class="${state === 'now' ? 'fl' : 'fl2'}">
+  <path d="M${-w / 2} 0 q${w / 2} ${h * 1.6} ${w} 0 z" fill="url(#soil3)"/><ellipse rx="${w / 2}" ry="${h / 2.4}" fill="url(#sand3)"/><ellipse cy="-3" rx="${w / 2 - 6}" ry="${h / 2.4 - 5}" fill="url(#lG3)"/>
+  <circle cx="${w * .3}" cy="${-h * .18}" r="${w * .08}" fill="url(#gG)"/><circle cx="${w * .36}" cy="${-h * .08}" r="${w * .06}" fill="url(#gG)"/><circle cx="${-w * .32}" cy="${-h * .1}" r="${w * .06}" fill="url(#gG)"/>
+  ${state === 'now' ? `<circle cy="-34" r="26" fill="none" stroke="#5fd3a5" stroke-width="3" class="pulse3"/>` : ''}
+  <g transform="translate(0 -34)">${state === 'done' ? `<circle r="17" fill="url(#gY)"/><ellipse cx="-5" cy="-8" rx="6" ry="3" fill="#fff" opacity=".55"/><g transform="scale(.75)">${SYM.check}</g>`
+    : `<circle r="${state === 'now' ? 22 : 16}" fill="url(#${state === 'now' ? 'gG' : 'gS'})"/><ellipse cx="-6" cy="-9" rx="7" ry="3.5" fill="#fff" opacity=".55"/><g transform="scale(${state === 'now' ? .8 : .6})">${SYM[sym]}</g>`}</g></g>
+  <g font-family="Plus Jakarta Sans" font-size="11" font-weight="800" text-anchor="middle"><rect x="-44" y="${h / 2 + 4}" width="88" height="20" rx="10" fill="${state === 'now' ? '#e8664a' : 'rgba(0,0,0,.55)'}"/><text y="${h / 2 + 18}" fill="#fff">${esc(lbl)}</text></g></g></a>`;
+}
+function planIslands() {
+  const st = planSteps(), n = st.filter(x => x[5]).length, nx = st.findIndex(x => !x[5]);
+  const SY = { words: 'cards', phrase: 'chat', listen: 'head', speak: 'mic', mist: 'band', read: 'book' };
+  const pos = [[70, 285], [262, 220], [98, 150], [268, 62], [72, 18]];
+  const isl = st.map((x, i) => island3(pos[i][0], pos[i][1], i === nx ? 104 : 90, SY[x[0]] || 'star', x[2], x[5] ? 'done' : i === nx ? 'now' : 'later', x[4]));
+  return `<section class="journey3"><div class="row between"><div><p class="kicker">${T('Today')} · ${n} ${T('of')} ${st.length} ${T('done')}</p><div class="serif" style="font-size:22px;margin-top:2px">${nx < 0 ? T('All done. Great work!') : T('Your journey today')}</div></div>${ring3(n / st.length, 50, n + '/' + st.length)}</div>
+  <svg class="map3" viewBox="0 -50 350 380" role="group" aria-label="Today's plan">
+   <g fill="#bfe9d7"><circle cx="30" cy="40" r="1.5" class="tw"/><circle cx="320" cy="200" r="1.3" class="tw2"/><circle cx="200" cy="20" r="1.2" class="tw"/></g>
+   <path d="M70 262 C 170 262, 250 240, 262 196 S 120 165, 98 126 S 230 90, 268 40 S 140 0, 72 -4" fill="none" stroke="rgba(242,184,75,.75)" stroke-width="4" stroke-linecap="round" class="dash3"/>
+   ${isl.reverse().join('')}</svg>
+  ${nx >= 0 ? `<button class="btn3" id="planrun">▶ ${n ? T('Continue my plan') : T('Start my plan')} · ${T('step')} ${n + 1} ${T('of')} ${st.length}</button>` : `<a class="btn3" href="#coach">✨ ${T('Extra practice: talk to the AI partner')}</a>`}
+  <div class="row" style="gap:10px;margin-top:12px"><div style="flex:1"><div class="bar3"><i style="width:${n / st.length * 100}%"></i></div></div><b style="color:var(--gold2)">${n}/${st.length}</b></div>
+  <div class="steps3">${st.map((x, i) => `<a href="${x[4]}" class="${x[5] ? 'done' : i === nx ? 'now' : ''}">${x[5] ? orb3('check', 'y', 30) : orb3(SY[x[0]] || 'star', i === nx ? 'g' : 's', 30)}<b>${x[2]}</b><span>${x[3]}</span></a>`).join('')}</div></section>`;
+}
+// Learn strip (under Words)
+function learnStrip() {
+  const gd = Object.keys(S.gdone || {}).length, rt = Object.values(S.rt || {}).reduce((a, b) => a + b, 0), hm = `${Math.floor(rt / 3600)}h ${Math.round(rt % 3600 / 60)}m`;
+  return `<div class="pad"><div class="strip3">
+  <a class="glass3" href="#mistakes">${ico3('band', 'r', 44, 'fl2')}<b>${dueMist().length || S.mist.length} ${T((dueMist().length || S.mist.length) === 1 ? 'mistake' : 'mistakes')}</b><span>${dueMist().length ? T('ready to fix') : T('saved')}</span></a>
+  <a class="glass3" href="#grammar">${ring3(gd / GRAMMAR.length, 46, gd)}<b>${T('Grammar')}</b><span>${gd} ${T('of')} ${GRAMMAR.length} ${T('lessons')}</span></a>
+  <a class="glass3" href="#read">${ico3('book', 'b', 44, 'fl3')}<b>${hm}</b><span>${T('reading')}</span></a></div></div>`;
+}
+// Listen: big 6 Minute English player card
+function sixHero() {
+  const s = S.lt[today()] || 0, goal = S.lgoal * 60;
+  return `<div class="pad"><a class="six3 fl" href="#video-c.bbc"><div class="six3a"><div class="six3t">6<br><span>MINUTE ENGLISH</span></div><span class="six3p">▶</span></div><div class="six3b"><b>${T('Play the latest episode')}</b><span>BBC Learning English · B1–B2 · ${Math.floor(s / 60)} ${T('of')} ${S.lgoal} ${T('min today')}</span><i style="width:${Math.min(100, s / goal * 100)}%"></i></div></a></div>`;
+}
+// Tests overview
+V.tests = () => {
+  const last = [...S.scores].reverse().find(x => x.o != null), first = S.scores.find(x => x.o != null);
+  const nd = new Date(); while (nd.getDay() !== S.testDay) nd.setDate(nd.getDate() + 1);
+  const isToday = new Date().getDay() === S.testDay, td = testDone();
+  const mk = (S.mocks || []).find(x => x.mk === monthKey()), eom = new Date(); eom.setMonth(eom.getMonth() + 1, 0);
+  const lt = S.tests[S.tests.length - 1];
+  const cal3 = (d, c) => `<span class="cal3 ${c}"><i>${d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}</i><b>${d.getDate()}</b></span>`;
+  const cols = { L: ['#4aa3d6', '#1d4f6b'], R: ['#2bb58c', '#0a4f3f'], W: ['#ff8a6e', '#9e3520'], S: ['#b48be6', '#4a2a72'] };
+  return `<div class="pad stack" style="max-width:900px;margin:0 auto"><div><p class="kicker">${T('Tests')}</p><h1>${T('Your')} <i class="serif" style="color:var(--gold2)">${T('exam path')}</i></h1></div>
+  <div class="glass3 big"><div class="row" style="gap:16px;align-items:center"><div class="gauge3">${ring3(last ? (last.o - 3) / 6 : 0, 124)}<div><b class="serif">${last ? fmt(last.o) : '–'}</b><span>${T('estimated band')}</span></div></div>
+   <div style="flex:1"><p class="muted small">${T('Goal')}: ${T('band')} ${fmt(S.target)}</p><p style="margin-top:4px;line-height:1.5">${last ? (first && last !== first ? `${last.o >= first.o ? T('Up') : T('Down')} <b style="color:#5fd3a5">${fmt(Math.abs(last.o - first.o))}</b> ${T('since your first score.')}` : T('Your first band estimate. Keep going!')) : T('Take the weekly test to see your band here.')}</p></div></div>
+   ${last ? `<div class="bars3">${['L', 'R', 'W', 'S'].map((k, i) => `<div><b>${fmt(last[k])}</b><i class="grow3" style="height:${Math.max(8, (last[k] - 3) * 18)}px;animation-delay:${i * .12}s;background:linear-gradient(90deg,${cols[k][0]},${cols[k][1]})"></i><span>${k}</span></div>`).join('')}</div>` : ''}</div>
+  <div class="strip3 two">
+   <a class="glass3 fl2" href="#test">${cal3(isToday && !td ? new Date() : nd, 'r')}<b>${T('Weekly test')}</b><span>${td ? T('Done this week. See result') : isToday ? T('Today · about 45 min') : DAYS[S.testDay] + ' · 5 ' + T('skills')}</span></a>
+   <a class="glass3 fl3" href="#mock">${cal3(eom, 'p')}<b>${new Date().toLocaleDateString('en-GB', { month: 'long' })} ${T('mock')}</b><span>${mk ? T('Done. See result') : T('Open till') + ' ' + eom.getDate() + ' · 2h 45m'}</span></a></div>
+  ${lt ? `<a class="glass3 row" href="#test" style="gap:12px">${orb3('check', 'g', 40)}<span style="flex:1"><p class="kicker" style="font-size:10px">${T('Last result')}</p><b>${T('Weekly test')}${lt.o != null ? ` · ${T('band')} ${fmt(lt.o)}` : ''}</b><span class="small muted" style="display:block">${new Date(lt.d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${T('Listening')} ${fmt(lt.L)} · ${T('Reading')} ${fmt(lt.R)}</span></span><b style="color:var(--gold2)">${T('Review')} ›</b></a>` : ''}
+  <a class="glass3 row" href="#write" style="gap:12px">${ico3('pen', 'r', 40)}<span style="flex:1"><b>${T('Writing practice')}</b><span class="small muted" style="display:block">${S.essays.length} ${T('essays checked')}</span></span><b style="color:var(--gold2)">›</b></a>
+  <a class="glass3 row" href="#progress" style="gap:12px">${ico3('star', 'y', 40)}<span style="flex:1"><b>${T('Band history')}</b><span class="small muted" style="display:block">${S.scores.length} ${T('scores saved')}</span></span><b style="color:var(--gold2)">›</b></a></div>`;
+};
+// Me: trophy room
+V.me = () => {
+  const got = BADGES.filter(b => S.badges?.[b[0]]), st = streak(), ms = [3, 7, 30, 100, 365].find(x => x > st) || 365;
+  const wk = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const v = S.days[dkey(d)] || {}; wk.push([d.toLocaleDateString('en-GB', { weekday: 'short' }), Object.values(v).reduce((a, b) => a + b, 0)]); }
+  const mx = Math.max(1, ...wk.map(x => x[1]));
+  const rt = Object.values(S.rt || {}).reduce((a, b) => a + b, 0);
+  return `<div class="pad stack" style="max-width:900px;margin:0 auto"><div class="row between"><div><p class="kicker">${T('Me')}${S.name ? ' · ' + esc(S.name) : ''}</p><h1>${T('Your')} <i class="serif" style="color:var(--gold2)">${T('trophy room')}</i></h1></div><button class="iconbtn" id="theme" aria-label="Switch light or dark">${S.theme === 'dark' ? '☀' : '☾'}</button></div>
+  <div class="trophy3"><div class="ped"></div><svg class="fl" width="120" height="140" viewBox="-40 -48 80 94" aria-hidden="true"><path d="M-26 -40 h52 v12 a26 26 0 0 1 -52 0z" fill="url(#gY)"/><path d="M-26 -34 h-9 a9 9 0 0 0 9 14 M26 -34 h9 a9 9 0 0 1 -9 14" fill="none" stroke="#e0a23a" stroke-width="4"/><rect x="-5" y="-2" width="10" height="16" fill="#c7821f"/><rect x="-18" y="14" width="36" height="10" rx="3" fill="url(#gY)"/><rect x="-22" y="24" width="44" height="10" rx="3" fill="#6b4410"/><ellipse cx="-12" cy="-30" rx="6" ry="10" fill="#fff" opacity=".45"/><path d="M0 -36 l3 6 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1z" fill="#fff6d8"/></svg>
+   ${['#f2b84b', '#5fd3a5', '#e8664a', '#b48be6', '#8fd0f5'].map((c, i) => `<i class="cf3" style="left:${12 + i * 19}%;background:${c};animation-delay:-${i * .7}s"></i>`).join('')}</div>
+  <div class="strip3">${[[st, 'day streak'], [Object.keys(S.known).length, 'words known'], [`${got.length}/${BADGES.length}`, 'badges'], [`${Math.floor(rt / 3600)}h`, 'reading']].map(([a, b]) => `<div class="glass3"><b style="font-size:20px">${a}</b><span>${T(b)}</span></div>`).join('')}</div>
+  <a class="glass3" href="#badges" style="display:block"><div class="row between"><p class="kicker">${T('Badges')} · ${got.length} ${T('of')} ${BADGES.length}</p><b style="color:var(--gold2)">${T('See all')} ›</b></div>
+   <div class="medals3">${BADGES.slice(0, 10).map((b, i) => `<span class="${S.badges?.[b[0]] ? 'spin3' : 'off3'}" style="animation-delay:-${i * 1.1}s" title="${esc(b[2])}">${coin3(b[1], !!S.badges?.[b[0]], 52)}</span>`).join('')}</div></a>
+  <div class="glass3"><div class="row" style="gap:12px"><div style="flex:1"><p class="kicker" style="font-size:10px">${T('Next badge')} · ${ms}-${T('day streak')}</p><div class="bar3" style="margin-top:8px"><i style="width:${st / ms * 100}%"></i></div></div><b style="color:var(--gold2)">${st}/${ms}</b></div>
+   <div class="week3">${wk.map(([d, v], i) => `<div><i class="grow3" style="height:${6 + v / mx * 50}px;animation-delay:${i * .08}s"></i><span>${d}</span></div>`).join('')}</div></div>
+  <div class="glass3 row" style="gap:12px">${ico3('save', 'b', 40)}<span style="flex:1"><b>${T('Save my progress')}</b><span class="small muted" style="display:block">${S.lastBackup ? T('Last saved') + ' ' + S.lastBackup : T('Not saved yet')}</span></span><button class="btn ghost" id="mebk" style="height:40px">${T('Save')}</button></div>
+  <div class="strip3 two"><a class="glass3 row" href="#progress" style="gap:10px">${ico3('star', 'y', 36)}<b>${T('Progress')}</b></a><a class="glass3 row" href="#settings" style="gap:10px">${ico3('gear', 's', 36)}<b>${T('Settings and AI key')}</b></a></div></div>`;
+};
+function bindMe() { const t = document.getElementById('theme'); if (t) t.onclick = toggleTheme; const b = document.getElementById('mebk'); if (b) b.onclick = () => saveBackup(); }
+function bindTests() { }
+
 // ---------- router ----------
-const BIND = { grammar: bindGrammar, mock: bindMock, shadow: bindShadow, dictate: bindDictate, coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { tests: bindTests, me: bindMe, grammar: bindGrammar, mock: bindMock, shadow: bindShadow, dictate: bindDictate, coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
@@ -1349,9 +1477,9 @@ async function render() {
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   checkBadges();
-  const my = ++seq; const html = await V[r](arg);
+  const my = ++seq; let html = await V[r](arg); if (r === 'listen') html = sixHero() + html;
   if (my !== seq) return;
-  main.innerHTML = html; BIND[r]?.(arg);
+  main.innerHTML = tabsBar(r, h) + html + (r === 'words' && !arg ? learnStrip() : '') + planBar(r); BIND[r]?.(arg);
 }
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
