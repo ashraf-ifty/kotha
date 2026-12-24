@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const KEY = 'kotha.v1';
-const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark', mist: [], chat: null };
+const DEF = { name: '', target: 7, exam: '', lang: 'en', goal: 3, days: {}, known: {}, saved: {}, hl: {}, pos: {}, scores: [], essays: [], ai: { p: 'gemini', keys: {}, models: {} }, draft: '', mybooks: [], testDay: 5, tests: [], run: null, wday: 10, wlevel: 'B1', rev: {}, daily: null, intro: {}, pknown: {}, pintro: {}, pdaily: null, rt: {}, rtb: {}, rgoal: 15, apps: [], lastBook: '', lt: {}, lgoal: 20, vids: [], lwords: [], lastVid: '', vnotes: {}, theme: 'dark', mist: [], chat: null, gdone: {}, mocks: [], mock: null };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.ai = Object.assign({ p: 'gemini', keys: {}, models: {} }, S.ai);
@@ -94,6 +94,7 @@ const IC = {
   test: '<path d="M9 3h6v3H9z"/><path d="M8 4.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
   listen: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
   coach: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', mistakes: '<path d="M4 4h16v16H4z"/><path d="M8 9l8 6M16 9l-8 6"/>',
+  grammar: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>', mock: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>', badges: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'
 };
 const ic = (n, w = 22, sw = 2.1) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -101,7 +102,7 @@ const NAV = [['today', 'Today'], ['words', 'Words'], ['read', 'Read'], ['listen'
 function chrome(r) {
   const top = { book: 'read', add: 'read', video: 'listen', coach: 'speak', shadow: 'speak', dictate: 'listen' }[r] || r;
   $('#nav').innerHTML = NAV.map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k)}${T(n)}</a>`).join('');
-  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['coach', 'AI partner'], ['mistakes', 'My mistakes'], ['test', 'Weekly test'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
+  $('#side').innerHTML = `<div class="row" style="padding:0 6px 22px"><div class="logo">K</div><b style="font-size:20px">Kotha</b></div>` + [...NAV, ['coach', 'AI partner'], ['grammar', 'Grammar'], ['mistakes', 'My mistakes'], ['test', 'Weekly test'], ['mock', 'Mock test'], ['badges', 'Badges'], ['progress', 'Progress'], ['settings', 'Settings']].map(([k, n]) => `<a href="#${k}" ${top === k ? 'aria-current="page"' : ''}>${ic(k, 20)}${T(n)}</a>`).join('');
 }
 
 // ---------- views ----------
@@ -126,7 +127,7 @@ V.today = () => {
    <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#f2b84b" stroke-width="5" stroke-linecap="round" stroke-dasharray="${pct * circ} 88" transform="rotate(-90 18 18)"/></svg><div><b>${Math.min(done.length, S.goal)}/${S.goal}</b><span>${T('daily goal')}</span></div></div>
    <div class="glass stat"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 40 40">${box(6, 16, 14, 14, 14, '#f7cd76')}</svg><div><b>${days}</b><span>${T('days to exam')}</span></div></div>
   </div></section>
-  <div class="pad stack">${planCard()}${journeyCard(done)}<div class="grid2">
+  <div class="pad stack">${planCard()}${journeyCard(done)}${moreTiles()}<div class="grid2">
    <div class="card row" style="gap:14px">
     <div style="width:84px;height:104px;flex:none;border-radius:20px;background:linear-gradient(160deg,var(--warm1),var(--warm2));display:grid;place-items:center"><svg aria-hidden="true" width="70" height="96" viewBox="0 0 70 96"><g class="fl3">${mic(35, 46, 1.15)}</g></svg></div>
     <div style="flex:1"><div class="small" style="font-weight:800;color:#8a5a00">Today's topic · Part 2</div><h3 style="margin-top:4px;line-height:1.3">${esc(cue[0])}</h3>
@@ -1152,8 +1153,153 @@ function loadBackup(file) {
   fr.readAsText(file);
 }
 
+// ---------- Grammar lessons ----------
+let GQ = { ans: {}, checked: false };
+V.grammar = (arg) => {
+  const i = arg === '' || arg == null ? -1 : +arg, g = GRAMMAR[i];
+  if (!g) { const done = Object.keys(S.gdone).length; return `<div class="pad stack" style="max-width:760px;margin:0 auto"><div><p class="kicker">Grammar · ${done} of ${GRAMMAR.length} done</p><h1>Short grammar lessons</h1><p class="muted small">5 minutes each, explained in Bangla, with a small quiz. Do one or two a week.</p></div>
+   <div class="bar2"><b style="width:${done / GRAMMAR.length * 100}%"></b></div>
+   ${LVS.filter(l => GRAMMAR.some(x => x[1] === l)).map(l => `<h3 style="margin-top:8px">${l}</h3>${GRAMMAR.map((x, k) => x[1] !== l ? '' : `<a class="card row" href="#grammar-${k}" style="text-decoration:none;color:inherit;gap:12px;padding:12px 14px"><span class="ball ${S.gdone[k] != null ? 'g' : 'n'}">${S.gdone[k] != null ? ic('check', 18, 3) : k + 1}</span><b style="flex:1">${esc(x[0])}</b><span class="small muted">${S.gdone[k] != null ? S.gdone[k] + '/' + x[4].length : '5 min'}</span></a>`).join('')}`).join('')}</div>`; }
+  return `<div class="pad stack" style="max-width:700px;margin:0 auto"><div><p class="kicker">Grammar · Lesson ${i + 1} of ${GRAMMAR.length} · ${g[1]}</p><h1>${esc(g[0])}</h1></div>
+  <div class="card"><p class="bn" lang="bn" style="font-size:17px;line-height:1.75">${esc(g[2])}</p></div>
+  <div class="card stack" style="gap:8px">${g[3].map(e => `<div class="row"><button class="iconbtn" data-say="${esc(e)}" aria-label="Listen">${ic('sound', 16)}</button><span style="flex:1;font-size:16px">${esc(e)}</span></div>`).join('')}</div>
+  <div class="card stack"><p class="kicker" style="color:var(--p2)">Quick quiz</p>${g[4].map((q, k) => `<div><p style="font-weight:700;margin-bottom:6px">${k + 1}. ${esc(q[0])}</p><div class="chips" style="flex-wrap:wrap">${q[1].map((o, m) => { const sel = GQ.ans[k] === m, right = GQ.checked && m === q[2], wrong = GQ.checked && sel && m !== q[2]; return `<button data-q="${k}" data-o="${m}" aria-pressed="${sel}" ${GQ.checked ? 'disabled' : ''} style="${right ? 'background:var(--p2);color:#fff' : wrong ? 'background:var(--coral2);color:#fff' : ''}">${esc(o)}</button>`; }).join('')}</div></div>`).join('')}
+   ${GQ.checked ? `<p style="font-weight:800">${g[4].filter((q, k) => GQ.ans[k] === q[2]).length} of ${g[4].length} right</p><div class="row" style="gap:8px"><button class="btn ghost" id="gagain" style="flex:1">Try again</button>${GRAMMAR[i + 1] ? `<a class="btn pri" href="#grammar-${i + 1}" style="flex:1">Next lesson →</a>` : `<a class="btn pri" href="#grammar" style="flex:1">All lessons</a>`}</div>` : `<button class="btn pri" id="gcheck">Check answers</button>`}</div>
+  <a class="btn ghost" href="#grammar">All lessons</a></div>`;
+};
+function bindGrammar(arg) {
+  const i = +arg, g = GRAMMAR[i]; main.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  if (!g) return;
+  if (GQ.i !== i) GQ = { i, ans: {}, checked: false };
+  main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { GQ.ans[+b.dataset.q] = +b.dataset.o; render(); });
+  const c = document.getElementById('gcheck'); if (c) c.onclick = () => { if (Object.keys(GQ.ans).length < g[4].length) return toast('Answer every question first.'); GQ.checked = true; const sc = g[4].filter((q, k) => GQ.ans[k] === q[2]).length; S.gdone[i] = Math.max(S.gdone[i] || 0, sc); addMist(g[4].filter((q, k) => GQ.ans[k] !== q[2]).map(q => ({ wrong: q[0].replace('____', q[1][GQ.ans[g[4].indexOf(q)]]), right: q[0].replace('____', q[1][q[2]]), why: g[0] })), 'Grammar'); log('write'); save(); render(); };
+  const a = document.getElementById('gagain'); if (a) a.onclick = () => { GQ = { i, ans: {}, checked: false }; render(); };
+}
+
+// ---------- Rewards ----------
+const daysWith = k => Object.values(S.days).filter(d => d[k]).length;
+const BADGES = [
+  ['st3', '🔥', '3-day streak', () => streak() >= 3], ['st7', '🔥', '7-day streak', () => streak() >= 7], ['st30', '🔥', '30-day streak', () => streak() >= 30], ['st100', '🔥', '100-day streak', () => streak() >= 100],
+  ['w50', '🃏', '50 words', () => Object.keys(S.known).length >= 50], ['w200', '🃏', '200 words', () => Object.keys(S.known).length >= 200], ['w500', '🃏', '500 words', () => Object.keys(S.known).length >= 500], ['w1000', '🃏', '1,000 words', () => Object.keys(S.known).length >= 1000],
+  ['r5', '📚', 'Read on 5 days', () => daysWith('read') >= 5], ['r30', '📚', 'Read on 30 days', () => daysWith('read') >= 30],
+  ['s10', '🎙', 'Spoke on 10 days', () => daysWith('speak') >= 10], ['l10', '🎧', 'Listened on 10 days', () => Object.values(S.lt).filter(x => x >= 300).length >= 10],
+  ['t1', '📝', 'First weekly test', () => S.tests.length >= 1], ['t12', '📝', '12 weekly tests', () => S.tests.length >= 12], ['m1', '🏆', 'First mock test', () => (S.mocks || []).length >= 1],
+  ['g5', '📐', '5 grammar lessons', () => Object.keys(S.gdone).length >= 5], ['g30', '📐', 'All grammar lessons', () => Object.keys(S.gdone).length >= GRAMMAR.length],
+  ['f10', '✍', 'Fixed 10 mistakes', () => S.mist.filter(m => m.n >= 3).length >= 10],
+  ...LVS.slice(1).map((l, k) => ['i' + l, '🏝', l + ' Island', () => LVS.indexOf(S.wlevel) >= k + 1])
+];
+function checkBadges() {
+  const fresh = !S.badges; S.badges = S.badges || {}; const nw = [];
+  BADGES.forEach(b => { if (!S.badges[b[0]] && b[3]()) { S.badges[b[0]] = today(); nw.push(b); } });
+  if (nw.length) save(); if (!fresh && nw.length) celebrate(nw);
+}
+function confetti() { return Array.from({ length: 26 }, (_, i) => `<i class="cf" style="left:${(i * 37) % 100}%;background:${['#f2b84b', '#2bb88c', '#e8664a', '#fff'][i % 4]};animation-delay:${(i % 7) * .12}s;transform:rotate(${i * 41}deg)"></i>`).join(''); }
+function celebrate(list) {
+  const isl = list.filter(b => b[0][0] === 'i').pop(), top = isl || list[0];
+  modal(`<div style="position:relative;text-align:center;overflow:hidden;padding:8px 0">${confetti()}<div class="medal">${top[1]}</div><p class="kicker" style="margin-top:10px">${isl ? 'New island reached' : 'New badge'}</p><h2 class="serif" style="font-size:30px;margin-top:4px">${isl ? `Welcome to <i style="color:var(--gold)">${esc(top[2])}</i>` : esc(top[2])}</h2>${list.length > 1 ? `<p class="muted" style="margin-top:6px">Also: ${list.filter(b => b !== top).map(b => b[1] + ' ' + esc(b[2])).join(', ')}</p>` : ''}<button class="btn pri" data-close style="margin-top:16px;width:100%">Keep going</button></div>`);
+}
+V.badges = () => { const got = BADGES.filter(b => S.badges?.[b[0]]).length; return `<div class="pad stack" style="max-width:760px;margin:0 auto"><div><p class="kicker">Rewards · ${got} of ${BADGES.length}</p><h1>My badges</h1></div>
+  <div class="badges">${BADGES.map(b => { const d = S.badges?.[b[0]]; return `<div class="bdg ${d ? '' : 'off'}"><div class="medal sm">${d ? b[1] : '🔒'}</div><b>${esc(b[2])}</b><span class="small muted">${d ? d : 'Not yet'}</span></div>`; }).join('')}</div></div>`; };
+
+// ---------- Monthly mock test ----------
+const LETTERS = [
+  'You recently stayed at a hotel and left a bag in your room. Write a letter to the hotel manager. Say when you stayed, describe the bag and what was in it, and say how you would like to get it back.',
+  'A friend is coming to visit your city for the first time. Write a letter to your friend. Suggest the best time to visit, say what you can do together, and give advice about what to bring.',
+  'You bought a phone online, but it does not work properly. Write a letter to the company. Give details of the purchase, explain the problem, and say what you want them to do.',
+  'Your neighbours have been making a lot of noise late at night. Write a letter to them. Describe the problem, explain how it affects you, and suggest a solution.',
+  'You want to take a short course at a local college. Write a letter to the college. Say which course you are interested in, ask about times and fees, and explain why you want to take it.',
+  'Your manager has asked for ideas to make the office a better place to work. Write a letter to your manager. Describe one problem, suggest an improvement, and explain how it would help.',
+  'A friend has invited you to their wedding, but you cannot go. Write a letter to your friend. Thank them, explain why you cannot go, and suggest another time to meet.',
+  'You saw an advertisement for a part-time job at a library. Write a letter to apply. Say which job you want, describe your experience, and say when you can work.',
+  'The bus service in your area has become worse. Write a letter to the local transport office. Describe the problems, explain how they affect people, and suggest what should be done.',
+  'You borrowed a book from a friend and damaged it. Write a letter to your friend. Explain what happened, say how you feel, and offer to solve the problem.',
+  'You recently attended a training day at work. Write a letter to the organiser. Say what you found useful, mention one problem, and suggest a topic for the next training day.',
+  'You are planning a family trip and want to rent a house for a week. Write a letter to the owner. Say when you want to stay, ask about the house, and ask about the price.'
+];
+const MSTEP = ['Start', 'Listening', 'Reading', 'Writing', 'Speaking', 'Result'], MTIME = [0, 30, 60, 60, 14];
+const monthKey = () => today().slice(0, 7), monthNo = () => { const [y, m] = monthKey().split('-'); return (+y) * 12 + (+m); };
+function mockSet(mn) { const n = TESTS.length; return { L: [0, 1, 2, 3].map(k => (mn * 4 + k) % n), R: [0, 1, 2].map(k => (mn * 3 + k + 5) % n), letter: mn % LETTERS.length, essay: (mn * 5) % PROMPTS.length, cue: (mn * 7) % CUES.length, p1: Object.keys(PART1)[mn % Object.keys(PART1).length] }; }
+function newMock() { return { mk: monthKey(), set: mockSet(monthNo()), step: 0, la: {}, ra: {}, plays: {}, t1: '', t2: '', speech: '', ts: {}, res: null }; }
+const mockLeft = M => { const t0 = M.ts[M.step]; if (!t0 || !MTIME[M.step]) return null; return Math.max(0, MTIME[M.step] * 60 - Math.floor((Date.now() - t0) / 1000)); };
+let MK = { iv: null, rec: null };
+V.mock = () => {
+  if (!S.mock) { S.mock = newMock(); save(); }
+  const M = S.mock, st = M.step, set = M.set; let body = '';
+  const qh = (qs, ans, pre) => qsHTML(qs, ans, pre);
+  if (st === 0) { const last = (S.mocks || []).slice(-1)[0]; body = `<div class="card journey"><p class="kicker">Monthly · ${new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p><h2 class="serif" style="font-size:30px;margin-top:4px">Full <i style="color:#f7cd76">mock test</i></h2><p style="color:#9dbcb0;margin-top:6px">About 2 hours 45 minutes, timed like the real exam. You can stop and come back; your answers are saved.</p></div>
+   ${[['🎧', 'Listening', '30 min', '4 parts'], ['📖', 'Reading', '60 min', '3 passages'], ['✍', 'Writing', '60 min', 'Task 1 letter and Task 2 essay'], ['🎙', 'Speaking', '11–14 min', 'Parts 1, 2 and 3']].map(x => `<div class="card row" style="padding:12px 14px;gap:12px"><span class="ball n" style="font-size:18px">${x[0]}</span><span style="flex:1"><b>${x[1]}</b><br><span class="small muted">${x[3]}</span></span><span class="tag">${x[2]}</span></div>`).join('')}
+   ${last ? `<div class="card row between"><div><p class="small muted">Last mock (${esc(last.d)})</p><b class="serif" style="font-size:34px;color:var(--gold)">${last.o != null ? fmt(last.o) : '–'}</b></div><div style="text-align:right"><p class="small muted">Target</p><b class="serif" style="font-size:34px">${fmt(S.target)}</b></div></div>` : ''}
+   ${!aiReady() ? `<p class="small" style="background:var(--warm1);padding:10px 12px;border-radius:14px">Writing and speaking are marked by AI. Add your free key in <a href="#settings">Settings</a> first.</p>` : ''}
+   <button class="btn pri" id="mknext">${Object.keys(M.ts).length ? 'Continue the test' : 'Start full test'}</button>`; }
+  else if (st === 1) body = set.L.map((ti, k) => { const L = TESTS[ti].listening, p = M.plays[k] || 0; return `<div class="card"><p class="kicker">Part ${k + 1} of 4</p><h3 style="margin-top:4px">${esc(L.title)}</h3><button class="btn gold" data-mplay="${k}" style="margin-top:10px;height:44px" ${p >= 2 ? 'disabled' : ''}>${ic('sound', 18)} Play (${2 - p} left)</button></div><div class="card stack" data-sec="l${k}">${qh(L.qs, M.la[k] || {}, 'l' + k + '_')}</div>`; }).join('');
+  else if (st === 2) body = set.R.map((ti, k) => { const R = TESTS[ti].reading; return `<div class="card"><p class="kicker">Passage ${k + 1} of 3</p><h2 style="margin-top:4px">${esc(R.title)}</h2><div style="line-height:1.75;margin-top:10px">${R.text.split('\n\n').map(p => `<p style="margin:0 0 12px">${esc(p)}</p>`).join('')}</div></div><div class="card stack" data-sec="r${k}"><p class="small muted">For True / False / Not given questions, choose one. For the others, choose the best answer.</p>${qh(R.qs, M.ra[k] || {}, 'r' + k + '_')}</div>`; }).join('');
+  else if (st === 3) { const wc = s => (s.match(/\b[\w'-]+\b/g) || []).length; body = `<div class="card"><p class="kicker">Task 1 · about 20 minutes · at least 150 words</p><p style="font-size:17px;line-height:1.5;margin-top:6px">${esc(LETTERS[set.letter])}</p><p class="small muted" style="margin-top:6px">Begin your letter: Dear …</p></div><b class="small" id="mw1">${wc(M.t1)} words</b><textarea id="mt1" rows="10">${esc(M.t1)}</textarea>
+   <div class="card"><p class="kicker">Task 2 · about 40 minutes · at least 250 words</p><p style="font-size:17px;line-height:1.5;margin-top:6px">${esc(PROMPTS[set.essay][1])}</p></div><b class="small" id="mw2">${wc(M.t2)} words</b><textarea id="mt2" rows="14">${esc(M.t2)}</textarea>`; }
+  else if (st === 4) { const cue = CUES[set.cue]; body = `<div class="card"><p class="kicker">Part 1 · 4–5 minutes</p><ol style="margin:6px 0 0;padding-left:20px;line-height:1.8">${PART1[set.p1].map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
+   <div class="card" style="background:var(--warm1)"><p class="kicker">Part 2 · 1 minute to plan, 2 minutes to talk</p><b style="font-size:18px;display:block;margin-top:4px">${esc(cue[0])}</b><ul style="margin:6px 0 0;padding-left:20px">${cue[1].map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
+   <div class="card"><p class="kicker">Part 3 · 4–5 minutes</p><ol style="margin:6px 0 0;padding-left:20px;line-height:1.8">${cue[2].map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>
+   <div class="card stack"><div class="row between"><b>${MK.rec ? 'Recording… answer every part' : 'Answer all three parts out loud'}</b><button class="btn ${MK.rec ? 'dark' : 'red'}" id="mkrec">${MK.rec ? 'Stop' : 'Start speaking'}</button></div><p class="small muted">Kotha writes down what you say (Chrome works best). Fix missed words in the box, or type.</p><textarea id="mkspeech" rows="8">${esc(M.speech)}</textarea></div>`; }
+  else body = mockResult(M);
+  const left = mockLeft(M);
+  return `<div class="pad stack" style="max-width:820px;margin:0 auto"><div class="row between"><h1>Mock test</h1>${st > 0 && st < 5 ? `<span class="tag" id="mkclock" style="font-size:14px">${left == null ? '' : left ? '⏱ ' + Math.floor(left / 60) + ':' + pad(left % 60) : 'Time is up'}</span>` : ''}</div>
+  ${st > 0 && st < 5 ? `<div class="chips">${MSTEP.slice(1, 5).map((s, i) => `<button disabled aria-pressed="${i + 1 === st}" style="opacity:${i + 1 <= st ? 1 : .5}">${i + 1}. ${s}</button>`).join('')}</div>` : ''}
+  ${body}
+  ${st > 0 && st < 5 ? `<div class="row" style="gap:8px"><button class="btn ghost" id="mkexit">Save and exit</button><button class="btn pri" id="mknext" style="flex:1">${st === 4 ? 'Finish and see my result' : 'Next section →'}</button></div>` : ''}</div>`;
+};
+function mockScores(M) {
+  const tot = (keys, part, ansAll) => { let ok = 0, n = 0; keys.forEach((ti, k) => { const qs = TESTS[ti][part].qs, a = ansAll[k] || {}; const m = markQs(qs, a); ok += m.filter(Boolean).length; n += qs.length; }); return { ok, n }; };
+  const L = tot(M.set.L, 'listening', M.la), R = tot(M.set.R, 'reading', M.ra);
+  return { L: bandOf(L.ok, L.n), R: bandOf(R.ok, R.n), Lr: L, Rr: R };
+}
+function mockResult(M) {
+  const sc = mockScores(M), ai = M.res;
+  const o = ai ? ieltsRound((sc.L + sc.R + ai.W + ai.S) / 4) : null;
+  return `<div class="card journey" style="text-align:center"><p class="kicker">Mock test result</p><div class="serif" style="font-size:64px;color:#f7cd76;line-height:1.1">${o != null ? fmt(o) : '–'}</div><p style="color:#9dbcb0">estimated overall band · target ${fmt(S.target)}</p></div>
+  <div class="card stack" style="gap:8px">${[['Listening', sc.L, `${sc.Lr.ok} of ${sc.Lr.n} right`], ['Reading', sc.R, `${sc.Rr.ok} of ${sc.Rr.n} right`], ['Writing', ai?.W, 'AI estimate'], ['Speaking', ai?.S, 'AI estimate']].map(([n, v, d]) => `<div class="bar"><span>${n}</span><div class="tr"><i style="width:${(v || 0) / 9 * 100}%"></i></div><b>${v != null ? fmt(v) : '–'}</b></div><p class="small muted" style="margin:-4px 0 4px">${d}</p>`).join('')}</div>
+  ${ai ? `${(ai.fixes || []).length ? `<div class="card stack" style="gap:8px"><h3>Mistakes to fix</h3>${ai.fixes.map(x => `<div class="fix"><div><s>${esc(x.wrong)}</s> <ins>${esc(x.right)}</ins></div><div class="small muted">${esc(x.why)}</div></div>`).join('')}</div>` : ''}${(ai.next || []).length ? `<div class="card"><h3>Next month, focus on</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.7">${ai.next.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}${ai.bn ? `<p class="bn card" lang="bn">${esc(ai.bn)}</p>` : ''}` : `<div id="mkai"><button class="btn pri" id="mkmark" style="width:100%">Mark writing and speaking with AI</button></div>`}
+  <p class="small muted">An estimate to guide practice, not an official IELTS score.</p>
+  <button class="btn ghost" id="mkreset">Start a new mock test</button>`;
+}
+function saveMockAnswers() {
+  const M = S.mock; if (!M) return;
+  main.querySelectorAll('[data-a]').forEach(e => { const m = (e.id || e.name || '').match(/^([lr])(\d+)_/); if (!m) return; const store = m[1] === 'l' ? M.la : M.ra; const k = +m[2]; store[k] = store[k] || {}; store[k][+e.dataset.a] = e.value; });
+  const t1 = $('#mt1'), t2 = $('#mt2'), sp = $('#mkspeech'); if (t1) M.t1 = t1.value; if (t2) M.t2 = t2.value; if (sp) M.speech = sp.value; save();
+}
+function mkStopRec() { try { MK.rec?.stop(); } catch (e) { } MK.rec = null; }
+function bindMock() {
+  const M = S.mock, on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  clearInterval(MK.iv); if (M.step > 0 && M.step < 5) MK.iv = setInterval(() => { const e = document.getElementById('mkclock'); if (!e) return clearInterval(MK.iv); const l = mockLeft(M); if (l == null) return; e.textContent = l ? '⏱ ' + Math.floor(l / 60) + ':' + pad(l % 60) : 'Time is up'; if (!l && !M.warned?.[M.step]) { M.warned = M.warned || {}; M.warned[M.step] = 1; toast('Time is up for this section.'); save(); } }, 1000);
+  main.querySelectorAll('input,textarea,select').forEach(e => e.addEventListener('change', saveMockAnswers));
+  main.querySelectorAll('[data-sec] [data-q]').forEach(b => b.onclick = () => { const s = b.closest('[data-sec]').dataset.sec, store = s[0] === 'l' ? M.la : M.ra, k = +s.slice(1); store[k] = store[k] || {}; store[k][+b.dataset.q] = +b.dataset.o; save(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  ['mt1', 'mt2'].forEach((id, k) => { const t = document.getElementById(id); if (t) t.oninput = () => { const w = $('#mw' + (k + 1)); w.textContent = (t.value.match(/\b[\w'-]+\b/g) || []).length + ' words'; }; });
+  main.querySelectorAll('[data-mplay]').forEach(b => b.onclick = () => { const k = +b.dataset.mplay; M.plays[k] = (M.plays[k] || 0) + 1; save(); say(TESTS[M.set.L[k]].listening.script, .92); b.disabled = M.plays[k] >= 2; b.innerHTML = `${ic('sound', 18)} Play (${2 - M.plays[k]} left)`; });
+  on('mknext', () => { saveMockAnswers(); speechSynthesis?.cancel?.(); mkStopRec(); if (M.step === 4 && (M.t1.length < 50 || M.t2.length < 100 || M.speech.length < 50) && !confirm('Some answers are short or empty. Finish anyway?')) return; M.step++; if (M.step < 5 && !M.ts[M.step]) M.ts[M.step] = Date.now(); if (M.step === 5) finishMock(); save(); render(); scrollTo(0, 0); });
+  on('mkexit', () => { saveMockAnswers(); mkStopRec(); speechSynthesis?.cancel?.(); go('today'); });
+  on('mkreset', () => { if (!confirm('Start a new mock test? This result stays in your history.')) return; S.mock = newMock(); save(); render(); });
+  on('mkmark', markMock);
+  on('mkrec', () => { if (MK.rec) { mkStopRec(); render(); return; } const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return toast('Speech-to-text is not available here. Please type your answers.'); try { const r = new R(); r.lang = 'en-GB'; r.continuous = true; r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { M.speech += e.results[i][0].transcript + '. '; const t = $('#mkspeech'); if (t) t.value = M.speech; } save(); }; r.onend = () => { if (MK.rec === r) try { r.start(); } catch (e) { } }; r.start(); MK.rec = r; render(); } catch (e) { toast('Could not start the microphone.'); } });
+}
+function finishMock() { const M = S.mock, sc = mockScores(M); S.mocks = (S.mocks || []).filter(x => x.mk !== M.mk || x.d !== today()); S.mocks.push({ mk: M.mk, d: today(), L: sc.L, R: sc.R, W: null, S: null, o: null }); log('test'); if (aiReady()) setTimeout(markMock, 300); }
+async function markMock() {
+  const M = S.mock, o = document.getElementById('mkai'); if (o) o.innerHTML = '<p class="muted">Marking your writing and speaking… this can take a minute.</p>';
+  const cue = CUES[M.set.cue];
+  try {
+    const j = parseJSON(await askAI(`You are an experienced IELTS examiner. The learner is from Bangladesh. Mark this full mock test's Writing and Speaking.\nWriting Task 1 (letter): "${LETTERS[M.set.letter]}"\nAnswer: """${M.t1}"""\nWriting Task 2: "${PROMPTS[M.set.essay][1]}"\nAnswer: """${M.t2}"""\nSpeaking (transcript; you cannot hear pronunciation). Part 1 topic: ${M.set.p1}. Part 2: ${cue[0]}. Part 3: ${cue[2].join(' / ')}.\nTranscript: """${M.speech}"""\nTask 2 counts twice as much as Task 1. Very short or empty answers get low bands. Reply ONLY with JSON: {"W":6.0,"S":6.0,"fixes":[{"wrong":"exact words","right":"correction","why":"short reason"}],"next":["3 short things to practise next month"],"bn":"one short tip in Bangla"}. Give 3 to 6 fixes.`));
+    M.res = { W: ieltsRound(+j.W || 0), S: ieltsRound(+j.S || 0), fixes: j.fixes || [], next: j.next || [], bn: j.bn || '' };
+    addMist(M.res.fixes, 'Mock'); const sc = mockScores(M), rec = (S.mocks || []).slice(-1)[0];
+    if (rec) { rec.W = M.res.W; rec.S = M.res.S; rec.o = ieltsRound((sc.L + sc.R + rec.W + rec.S) / 4); S.scores = S.scores.filter(x => !(x.t === 'mock' && x.mk === M.mk)); S.scores.push({ d: rec.d, L: sc.L, R: sc.R, W: rec.W, S: rec.S, o: rec.o, t: 'mock', mk: M.mk }); S.scores.sort((a, b) => a.d < b.d ? -1 : 1); }
+    save(); if (location.hash === '#mock') render();
+  } catch (e) { const x = document.getElementById('mkai'); if (x) x.innerHTML = `<p style="color:var(--coral2)">${esc(e.message)}</p><button class="btn pri" id="mkmark">Try again</button>`; const b = document.getElementById('mkmark'); if (b) b.onclick = markMock; }
+}
+
+// ---------- More practice tiles (Today) ----------
+function moreTiles() {
+  const t = [['coach', 'coach', 'AI partner'], ['shadow', 'sound', 'Copy the speaker'], ['dictate', 'write', 'Listen and type'], ['grammar', 'read', 'Grammar'], ['mistakes', 'mistakes', 'My mistakes' + (dueMist().length ? ` · ${dueMist().length}` : '')], ['mock', 'test', 'Monthly mock'], ['test', 'test', 'Weekly test'], ['badges', 'progress', 'Badges']];
+  return `<div class="card"><h3>More practice</h3><div class="tiles">${t.map(x => `<a href="#${x[0]}" class="tile">${ic(x[1], 22)}<span>${x[2]}</span></a>`).join('')}</div></div>`;
+}
+
 // ---------- router ----------
-const BIND = { shadow: bindShadow, dictate: bindDictate, coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
+const BIND = { grammar: bindGrammar, mock: bindMock, shadow: bindShadow, dictate: bindDictate, coach: bindCoach, mistakes: bindMistakes, today: bindToday, listen: bindListen, video: bindVideo, test: bindTest, words: bindWords, read: bindRead, add: bindAdd, book: bindBook, speak: bindSpeak, write: bindWrite, progress: bindProgress, settings: bindSettings };
 let seq = 0;
 async function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'today';
@@ -1163,8 +1309,10 @@ async function render() {
   if (r !== 'video' && LT.key) stopListen();
   if (r !== 'coach') stopCRec();
   if (r !== 'shadow') shStop();
+  if (r !== 'mock') { mkStopRec(); clearInterval(MK.iv); }
   if (r !== 'speak' && (SP.stream || SP.rec)) { try { SP.rec?.stop(); } catch (e) { } camOff(); }
   chrome(r); document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
+  checkBadges();
   const my = ++seq; const html = await V[r](arg);
   if (my !== seq) return;
   main.innerHTML = html; BIND[r]?.(arg);

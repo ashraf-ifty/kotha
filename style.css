@@ -202,3 +202,18 @@ html[data-theme=dark] nav a{color:var(--mute)}
 .planrow.done b{text-decoration:line-through;opacity:.6}
 html[data-theme=dark] .ball.n{background:rgba(242,184,75,.14);color:#f7cd76}
 html[data-theme=dark] .bub.ai{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+/* tiles, badges, grammar */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--t1);color:inherit;text-decoration:none;font-size:12px;font-weight:700;text-align:center;line-height:1.25}
+.tile svg{color:var(--gold)}
+html[data-theme=dark] .tile{background:rgba(255,255,255,.05);border:1px solid rgba(242,184,75,.18)}
+.bar2{height:8px;border-radius:4px;background:var(--t2);overflow:hidden}.bar2 b{display:block;height:100%;background:linear-gradient(90deg,#2bb88c,#f2b84b)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 6px;border-radius:18px;background:var(--card);border:1px solid rgba(242,184,75,.25)}
+.bdg.off{opacity:.45}.bdg b{font-size:13px}
+.medal{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2b84b 45%,#b67d15);box-shadow:0 0 0 6px rgba(242,184,75,.25),0 10px 30px rgba(242,184,75,.35)}
+.medal.sm{width:58px;height:58px;font-size:26px;box-shadow:0 0 0 4px rgba(242,184,75,.2)}
+.bdg.off .medal{background:#2a3b35;box-shadow:none}
+.cf{position:absolute;top:-10px;width:8px;height:13px;border-radius:2px;animation:cf 2.4s ease-in forwards;pointer-events:none}
+@keyframes cf{to{top:110%;transform:rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
