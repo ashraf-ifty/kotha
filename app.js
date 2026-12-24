@@ -202,7 +202,7 @@ V.words = (arg) => {
   ${card}
   ${!W.quiz && list.length ? `<button class="card row" id="quiz" style="text-align:left;width:100%"><span class="ball g">Aa</span><span style="flex:1"><b>${T('Spelling quiz')}</b><br><span class="muted">Hear the word, then type it</span></span><b style="color:var(--p2)">Start</b></button>` : ''}
   <details class="card"><summary style="font-weight:800;cursor:pointer">All words in this list (${list.length})</summary><div class="stack" style="gap:8px;margin-top:10px">${list.map((x, i) => `<button class="row" data-go="${i}" style="text-align:left"><b style="flex:1">${esc(x[0])}</b><span lang="bn" class="bn muted">${esc(x[2])}</span>${S.known[x[0]] ? `<span class="ball g" style="width:24px;height:24px;border-radius:8px">${ic('check', 14, 3)}</span>` : ''}</button>`).join('')}</div></details>
-  <p class="small muted">${ALLW.length} words in Kotha · ${Object.keys(S.known).length} known</p></div>`;
+  <p class="small muted">${ALLW.length} words in Kotha · ${Object.keys(S.known).length} known · <a href="https://github.com/ashraf-ifty/kotha/issues/new?title=${encodeURIComponent('Mistake in a word or phrase')}&body=${encodeURIComponent('Word or phrase:\nWhat is wrong:\nBetter Bangla or English:')}" target="_blank" rel="noopener">Report a mistake</a></p></div>`;
 };
 function quizView(list) {
   if (!W.q) { const w = list[Math.floor(Math.random() * list.length)]; W.q = { w, r: null }; }
